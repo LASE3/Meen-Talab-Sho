@@ -1,8 +1,8 @@
-import React, { isValidElement, use, useEffect, useReducer, useRef, useState } from "react";
+import React, { useEffect, useReducer, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import {
-  getRestaurant,
+  getRestaurants,
   getRestaurantMenu,
 } from "../services/restaurantsService";
 import { createGroupOrder } from "../services/ordersService";
@@ -14,15 +14,15 @@ import {
   validateOrderForm,
   getOrderFieldErrors,
   orderMessages,
-} from "../utils/orderFromValidation.js";
+} from "../utils/orderFormValidation.js";
 
 
 const fields = [
   { name: "title", label: "Title", type: "text" },
   { name: "closesAt", label: "Closing time", type: "datetime-local" },
   {
-    name: "exprctedAt",
-    label: "Expecter pickup time",
+    name: "expectedAt",
+    label: "Expected pickup time",
     type: "datetime-local",
   },
   { name: "pickupLocation", label: "Pickup location", type: "text" },
@@ -36,31 +36,31 @@ export default function NewOrderPage() {
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const token = sessionStorage.getItem("meen-talab-sho.token");
-  const intialRestaurantId = searchParams("restaurantId") ?? "";
+  const initialRestaurantId = searchParams.get("restaurantId") ?? "";
 
   const formKey = JSON.stringify([
     user?.id,
     token,
-    intialRestaurantId,
+    initialRestaurantId,
   ]);
 
   return (
-    <NewOrderPage
+    <NewOrderForm
       key={formKey}
-      intialRestaurantId={intialRestaurantId}
+      initialRestaurantId={initialRestaurantId}
       token={token}
     />
   );
 }
 
 // Collect the order fields and submit the new order.
-function NewOrderForm({ intialRestaurantId, token }) {
-  const { intialRestaurantId } = useAuth();
+function NewOrderForm({ initialRestaurantId, token }) {
+  const { invalidateSession } = useAuth();
   const navigate = useNavigate();
 
   const [state, dispatch] = useReducer(
     orderFormReducer,
-    intialRestaurantId,
+    initialRestaurantId,
     createInitialOrderState,
   );
 
@@ -73,7 +73,7 @@ function NewOrderForm({ intialRestaurantId, token }) {
   const key = JSON.stringify([token, attempt]);
 
 
-  // Track whether this from is still open.
+  // Track whether this form is still open.
   useEffect(() => {
     mountedRef.current = true;
 
@@ -82,18 +82,18 @@ function NewOrderForm({ intialRestaurantId, token }) {
     };
   }, []);
 
-  // Load the restaurant for the selection field.
+  // Load the restaurants for the selection field.
   useEffect(() => {
     let active = true;
 
-    getRestaurant(token)
-      // Keep the current restaurant list
+    getRestaurants(token)
+      // Keep the current restaurants list.
       .then((restaurants) => {
         if (active) {
-          setResult({ key, status: "ready", restaurants })
+          setResult({ key, status: "ready", restaurants });
         }
       })
-      // Handel access errors and allow retry.
+      // Handle access errors and allow retry.
       .catch((error) => {
         if (!active) return;
 
@@ -120,10 +120,10 @@ function NewOrderForm({ intialRestaurantId, token }) {
     };
   }, [token, key, invalidateSession]);
 
-  // Update one from field.
+  // Update one form field.
   function handleChange(e) {
     dispatch({
-      type: " CHANGE_FIELD",
+      type: "CHANGE_FIELD",
       field: e.target.name,
       value: e.target.value,
     });
@@ -140,7 +140,7 @@ function NewOrderForm({ intialRestaurantId, token }) {
 
     dispatch({
       type: "RESET",
-      restaurantId: intialRestaurantId,
+      restaurantId: initialRestaurantId,
     });
   }
 
@@ -161,7 +161,7 @@ function NewOrderForm({ intialRestaurantId, token }) {
 
     const requestToken = token;
 
-    //  Check that this reply still berlongs to the current form.
+    // Check that this reply still belongs to the current form.
     const isCurrentRequest = () =>
       mountedRef.current &&
       sessionStorage.getItem("meen-talab-sho.token") === requestToken;
@@ -169,7 +169,7 @@ function NewOrderForm({ intialRestaurantId, token }) {
     if (!isCurrentRequest()) return;
 
     savingRef.current = true;
-    dispatch({ type: "SET_SUBMITTING", value: true })
+    dispatch({ type: "SET_SUBMITTING", value: true });
 
     try {
       const items = await getRestaurantMenu(
@@ -181,7 +181,7 @@ function NewOrderForm({ intialRestaurantId, token }) {
 
       if (!items.some((item) => item.available)) {
         dispatch({
-          type: "SER_ERRORS",
+          type: "SET_ERRORS",
           errors: {
             restaurantId: orderMessages.restaurantId,
           },
@@ -205,17 +205,17 @@ function NewOrderForm({ intialRestaurantId, token }) {
       }
 
 
-      const fielderrors = getOrderFieldErrors(error);
+      const fieldErrors = getOrderFieldErrors(error);
 
       dispatch({
         type: "SET_ERRORS",
-        errors: fielderrors,
+        errors: fieldErrors,
       });
 
-      if (Object.keys(fielderrors).length === 0) {
+      if (Object.keys(fieldErrors).length === 0) {
         console.error(
           "ORDER_CREATE_FAILED",
-          error.response?.data?.error?.code ?? errod.code ?? "UNKNOWN_ERROR",
+          error.response?.data?.error?.code ?? error.code ?? "UNKNOWN_ERROR",
         );
       }
     } finally {
