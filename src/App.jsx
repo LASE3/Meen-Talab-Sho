@@ -12,6 +12,7 @@ import AdminRestaurantsPage from "./pages/AdminRestaurantsPage.jsx";
 import AdminMenuPage from "./pages/AdminMenuPage.jsx";
 import RestaurantsPage from "./pages/RestaurantsPage.jsx";
 import MenuPage from "./pages/MenuPage.jsx";
+import NewOrderPage from "./pages/NewOrderPage.jsx";
 
 // Connect the app pages and route guards.
 export default function App() {
@@ -32,7 +33,7 @@ export default function App() {
               />
               <Route
                 path="orders/new"
-                element={<PagePlaceholder title="New Order Page" />}
+                element={<NewOrderPage />}
               />
               <Route
                 path="orders/join"
