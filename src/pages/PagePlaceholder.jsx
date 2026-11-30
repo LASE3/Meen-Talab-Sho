@@ -1,4 +1,5 @@
 import { Link, useParams, useOutletContext } from "react-router-dom";
+import JoinCodeCard from "../components/JoinCodeCard.jsx";
 import { useState } from "react";
 import React from "react";
 
@@ -6,6 +7,7 @@ import React from "react";
 export default function PagePlaceholder({ title }) {
   const { orderId, restaurantId } = useParams();
   const context = useOutletContext();
+  const order = context?.order;
 
   return (
     <section>
@@ -22,6 +24,14 @@ export default function PagePlaceholder({ title }) {
           <p>
             Order ID: {orderId} <br />
           </p>
+
+          {order?.joinCode && (
+            <JoinCodeCard
+              key={order.id}
+              orderId={order.id}
+              joinCode={order.joinCode}
+            />
+          )}
 
           <nav>
             <Link to={`/orders/${orderId}`}>Orders</Link>

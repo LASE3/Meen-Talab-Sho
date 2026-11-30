@@ -55,3 +55,38 @@ export async function createGroupOrder({ restaurantId,
     );
     return response.data.data;
 }
+
+// Join a group order using its shared code. 
+export async function joinGroupOrder(joinCode, token) {
+    const response = await axios.post(
+        "/api/group-orders/join",
+        { joinCode: joinCode.trim().toUpperCase() },
+        {
+            timeout: 10000,
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        },
+    );
+
+    return response.data.data;
+}
+
+// Get the signed-in user's orders with optinal filters .
+export async function getMyOrders(
+    token,
+    { role = "all", status = "" } = {},
+) {
+    const params = { role };
+    if (status) params.status = status;
+
+    const response = await axios.get("/api/group-orders", {
+        params,
+        timeout: 10000,
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    });
+
+    return response.data.data;
+}

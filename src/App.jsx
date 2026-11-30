@@ -13,6 +13,8 @@ import AdminMenuPage from "./pages/AdminMenuPage.jsx";
 import RestaurantsPage from "./pages/RestaurantsPage.jsx";
 import MenuPage from "./pages/MenuPage.jsx";
 import NewOrderPage from "./pages/NewOrderPage.jsx";
+import JoinOrderPage from "./pages/JoinOrderPage.jsx";
+import MyOrdersPage from "./pages/MyOrdersPage.jsx";
 
 // Connect the app pages and route guards.
 export default function App() {
@@ -27,18 +29,9 @@ export default function App() {
             <Route path="login" element={<LoginPage />} />
 
             <Route element={<ProtectedRoute />}>
-              <Route
-                path="orders"
-                element={<PagePlaceholder title="My Orders Page" />}
-              />
-              <Route
-                path="orders/new"
-                element={<NewOrderPage />}
-              />
-              <Route
-                path="orders/join"
-                element={<PagePlaceholder title="Join Order Page" />}
-              />
+              <Route path="orders" element={<MyOrdersPage />} />
+              <Route path="orders/new" element={<NewOrderPage />} />
+              <Route path="orders/join" element={<JoinOrderPage />} />
               <Route path="orders/:orderId" element={<OrderRoute />}>
                 <Route
                   index
