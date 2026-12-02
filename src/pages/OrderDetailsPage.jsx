@@ -3,6 +3,7 @@ import { Link, useOutletContext } from "react-router-dom";
 import useAuth from "../hooks/useAuth.js";
 import { getOrderMembers } from "../services/ordersService.js";
 import JoinCodeCard from "../components/JoinCodeCard.jsx";
+import LeaveOrderButton from "../components/LeaveOrderButton.jsx";
 
 // Show one order's details and participants.
 export default function OrderDetailPage() {
@@ -113,6 +114,8 @@ export default function OrderDetailPage() {
         Update Order
       </button>
 
+      <LeaveOrderButton />
+      
       {order.isOrganizer && order.status === "Open" && (
         <p>
           <Link to={`${orderPath}/edit`}>Edit Orders</Link>

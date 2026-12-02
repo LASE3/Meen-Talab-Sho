@@ -4,6 +4,8 @@ import useAuth from "../hooks/useAuth";
 import { addCartItem } from "../services/ordersService.js";
 import { current } from "@reduxjs/toolkit";
 import { api } from "../services/authService.js";
+import { useSelector } from "react-redux";
+import { selectCartQuantity } from "../store/appDataSlice.js";
 
 // Show the current cart and add one product at a time.
 export default function AddToCartPanel({
@@ -13,6 +15,9 @@ export default function AddToCartPanel({
   onBusyChange,
 }) {
   const { order, reloadOrder } = useOutletContext();
+  const cartQuantity = useSelector((state) =>
+    selectCartQuantity(state, order.id),
+  );
   const { invalidateSession } = useAuth();
   const token = sessionStorage.getItem("meen-talab-sho.token");
 
@@ -154,7 +159,7 @@ export default function AddToCartPanel({
 
   return (
     <section>
-      <h3>My Cart({cart.quantity})</h3>
+      <h3>My Cart({cartQuantity})</h3>
 
       {cart.items.length === 0 ? (
         <p>Your cart is empty.</p>

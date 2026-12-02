@@ -18,7 +18,8 @@ export default function MyOrderPage() {
   const { user, invalidateSession } = useAuth();
   const token = sessionStorage.getItem("meen-talab-sho.token");
   const dispatch = useDispatch();
-  const result = useSelector((state) => state.appData.myOrders);
+  const result = useSelector((state) => state.appData.list);
+  const listRevision = useSelector((state) => state.appData.listRevision);
 
   const [roleFilter, setRoleFilter] = useState("all");
   const [statesFilter, setStatusFilter] = useState("");
@@ -46,22 +47,16 @@ export default function MyOrderPage() {
     );
 
     // Handle errors only while this request belongs to the page.
-    request.unwarp().catch((error) => {
+    request.unwrap().catch((error) => {
       if (!active || error?.name === "AbortError") return;
 
-      if (error?.response?.status === 401) {
+      if (error?.status === 401) {
         invalidateSession(token);
         return;
       }
 
-      if (
-        error?.response?.status === 403 &&
-        error?.code !== "INVALID_FILTERS"
-      ) {
-        console.error(
-          "ORDERS_LOAD_FAILED",
-          error.response?.data?.error?.code ?? error.code ?? "UNKNOWN_ERROR",
-        );
+      if (error?.status !== 403 && error?.code !== "INVALID_FILTER") {
+        console.error("ORDERS_LOAD_FAILED", error?.code ?? "UNKNOWN_ERROR");
       }
     });
 
@@ -70,7 +65,15 @@ export default function MyOrderPage() {
       active = false;
       request.abort();
     };
-  }, [dispatch, roleFilter, statesFilter, token, invalidateSession, attempt]);
+  }, [
+    dispatch,
+    roleFilter,
+    statesFilter,
+    token,
+    invalidateSession,
+    attempt,
+    listRevision,
+  ]);
 
   // Update the role used to filter orders.
   function handleRoleChange(e) {

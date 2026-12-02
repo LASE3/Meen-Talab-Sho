@@ -1,98 +1,96 @@
 import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Link, Outlet, useParams } from "react-router-dom";
-import useAuth from "../hooks/useAuth";
-import { getGroupOrder } from "../services/ordersService";
+import useAuth from "../hooks/useAuth.js";
+import { loadGroupOrder } from "../store/appDataThunks.js";
 
-// Load an order before showing its pages.
+// Start a new membership check when the order or session changes.
 export default function OrderRoute() {
   const { orderId } = useParams();
-  const { user, invalidateSession } = useAuth();
-
+  const { user } = useAuth();
   const token = sessionStorage.getItem("meen-talab-sho.token");
+  const key = JSON.stringify([orderId, user?.id, token]);
+
+  return <OrderLoader key={key} orderId={orderId} token={token} />;
+}
+
+// Read the order from Redux after checking access.
+function OrderLoader({ orderId, token }) {
+  const { invalidateSession } = useAuth();
+  const dispatch = useDispatch();
+
+  const result = useSelector((state) => state.appData.ordersById[orderId]);
 
   const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState(null);
+  const [completedAttempt, setCompletedAttempt] = useState(null);
 
-  const key = JSON.stringify([orderId, user?.id, token, attempt]);
-
-  // Load this order and check the user's membership.
+  // Load fresh data before showing the order's pages.
   useEffect(() => {
     let active = true;
+    const request = dispatch(loadGroupOrder(orderId));
 
-    getGroupOrder(orderId, token)
-      // Keep the order returned by the API.
-      .then((order) => {
-        if (!active) return;
-
-        setResult({
-          key,
-          status: "ready",
-          order,
-        });
+    request
+      .unwrap()
+      .then(() => {
+        if (active) setCompletedAttempt(attempt);
       })
-      // Handle access errors and failed requests.
       .catch((error) => {
-        if (!active) return;
+        if (!active || error?.name === "AbortError") return;
 
-        const httpStatus = error.response?.status;
-
-        if (httpStatus === 401) {
+        if (error?.status === 401) {
           invalidateSession(token);
           return;
         }
 
-        const problem =
-          httpStatus === 403
-            ? "forbidden"
-            : httpStatus === 404
-              ? "notFound"
-              : "error";
+        setCompletedAttempt(attempt);
 
-        setResult({ key, status: problem });
-
-        if (problem === "error") {
-          console.error(
-            "ORDER_CHECK_FAILED",
-            error.response?.data?.error?.code ?? error.code ?? "UNKNOWN_ERROR",
-          );
+        if (error?.status !== 403 && error?.status !== 404) {
+          console.error("ORDER_CHECK_FAILED", error?.code ?? "UNKNOWN_ERROR");
         }
       });
 
-    // Ignore old replies after leaving this order.
+    // Ignore this check after leaving or reloading the order.
     return () => {
       active = false;
+      request.abort();
     };
-  }, [orderId, token, key, invalidateSession]);
+  }, [dispatch, orderId, token, attempt, invalidateSession]);
 
-  // Load the order and its pages again.
+  // Reload the order and its child pages.
   function reloadOrder() {
     setAttempt((value) => value + 1);
   }
 
-  if (result?.key !== key) {
-    return <p role="status">The order is loading..</p>;
+  if (
+    completedAttempt !== attempt ||
+    !result ||
+    result.status === "idle" ||
+    result.status === "loading"
+  ) {
+    return <p role="status">The order is loading...</p>;
   }
 
-  if (result.status === "forbidden" || result.status === "notFound") {
+  if (result.error?.status === 403 || result.error?.status === 404) {
     return (
       <section>
         <h2>
-          {result.status === "forbidden"
-            ? "You arn't a member in this order"
-            : "The order not found"}
+          {result.error.status === 403
+            ? "You are not a member of this order."
+            : "The order was not found."}
         </h2>
+
         <Link to="/orders">Back To My Orders</Link>
       </section>
     );
   }
-  if (result.status === "error") {
+
+  if (result.status !== "ready") {
     return (
-      // Try loading the order again.
-      <button type="button" onClick={() => setAttempt((value) => value + 1)}>
+      <button type="button" onClick={reloadOrder}>
         Try Again
       </button>
     );
   }
 
-  return <Outlet context={{ order: result.order, reloadOrder }} />;
+  return <Outlet context={{ order: result.data, reloadOrder }} />;
 }

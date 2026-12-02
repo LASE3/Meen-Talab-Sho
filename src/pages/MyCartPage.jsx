@@ -1,74 +1,69 @@
 import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Link, useOutletContext } from "react-router-dom";
-import useAuth from "../hooks/useAuth";
-import { getMyCart } from "../services/ordersService";
+import useAuth from "../hooks/useAuth.js";
+import { loadCart } from "../store/appDataThunks.js";
 import CartContents from "../components/CartContents.jsx";
 
-// Show the signed-in user's cart for the current order.
-export default function MyCartPgae() {
+// Show the current user's cart from Redux.
+export default function MyCartPage() {
   const { order, reloadOrder } = useOutletContext();
-  const { user, invalidateSession } = useAuth();
+  const { invalidateSession } = useAuth();
   const token = sessionStorage.getItem("meen-talab-sho.token");
-  const [result, setResult] = useState();
 
-  const key = JSON.stringify([order.id, user?.id, token]);
+  const dispatch = useDispatch();
+  const result = useSelector((state) => state.appData.cartsByOrderId[order.id]);
 
-  // Load this user's cart for this order.
+  const [completed, setCompleted] = useState(false);
+
+  // Load a fresh cart whenever this page opens.
   useEffect(() => {
     let active = true;
+    const request = dispatch(loadCart(order.id));
 
-    getMyCart(order.id, token)
-      // Save only the current request's cart
-      .then((cart) => {
-        if (active) {
-          setResult({ key, status: "ready", cart });
-        }
+    request
+      .unwrap()
+      .then(() => {
+        if (active) setCompleted(true);
       })
-      // Handle session, access, and loading errors.
       .catch((error) => {
-        if (!active) return;
+        if (!active || error?.name === "AbortError") return;
 
-        const httpStatus = error.response?.status;
-
-        if (httpStatus === 401) {
+        if (error?.status === 401) {
           invalidateSession(token);
           return;
         }
 
-        const problem =
-          httpStatus === 403
-            ? "forbidden"
-            : httpStatus === 404
-              ? "notFound"
-              : "error";
+        setCompleted(true);
 
-        setResult({ key, status: problem });
-
-        if (problem === "error") {
-          console.error(
-            "CART_LOAD_FAILED",
-            error.response?.data?.error?.code ?? error.code ?? "UNKNOWN_ERROR",
-          );
+        if (error?.status !== 403 && error?.status !== 404) {
+          console.error("CART_LOAD_FAILED", error?.code ?? "UNKNOWN_ERROR");
         }
       });
 
-    // Ignore replies after changing orders or accounts.
+    // Ignore replies after leaving this cart.
     return () => {
       active = false;
+      request.abort();
     };
-  }, [order.id, token, key, invalidateSession]);
+  }, [dispatch, order.id, token, invalidateSession]);
 
-  if (result?.key !== key) {
-    return <p role="status">Your cart is loading..</p>;
+  if (
+    !completed ||
+    !result ||
+    result.status === "idle" ||
+    result.status === "loading"
+  ) {
+    return <p role="status">Your cart is loading...</p>;
   }
 
-  if (result.status === "forbidden" || result.status === "notFound") {
+  if (result.error?.status === 403 || result.error?.status === 404) {
     return (
       <section>
         <h2>
-          {result.status === "forbidden"
+          {result.error.status === 403
             ? "You cannot access this order."
-            : " This order was not found."}
+            : "This order was not found."}
         </h2>
 
         <Link to="/orders">Back to My Orders</Link>
@@ -79,10 +74,10 @@ export default function MyCartPgae() {
   if (result.status !== "ready") {
     return (
       <button type="button" onClick={reloadOrder}>
-        Try Again?1
+        Try Again
       </button>
     );
   }
 
-  return <CartContents key={key} cart={result.cart} />;
+  return <CartContents cart={result.data} />;
 }

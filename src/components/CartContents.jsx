@@ -2,10 +2,15 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import useAuth from "../hooks/useAuth.js";
 import { updateCartItem, deleteCartItem } from "../services/ordersService.js";
+import { useSelector } from "react-redux";
+import { selectCartQuantity } from "../store/appDataSlice.js";
 
 // Show saved cart lines and manage one change at a time.
 export default function CartContents({ cart }) {
   const { order, reloadOrder } = useOutletContext();
+  const cartQuantity = useSelector((state) =>
+    selectCartQuantity(state, order.id),
+  );
   const { invalidateSession } = useAuth();
   const token = sessionStorage.getItem("meen-talab-sho.token");
 
@@ -203,7 +208,7 @@ export default function CartContents({ cart }) {
         Update Cart
       </button>
 
-      <p>Total pieces: {cart.quantity}</p>
+      <p>Total pieces: {cartQuantity}</p>
 
       {!canChange && <p>This order is closed. The cart is read-only.</p>}
 

@@ -5,7 +5,8 @@ import {
   getRestaurant,
   getRestaurantMenu,
 } from "../services/restaurantsService.js";
-import { getMyCart } from "../services/ordersService.js";
+import { useDispatch, useSelector } from "react-redux";
+import { loadCart } from "../store/appDataThunks.js";
 import AddToCartPanel from "../components/AddToCartPanel.jsx";
 
 // Show a restaurant menu directly or inside an order.
@@ -17,6 +18,12 @@ export default function MenuPage() {
 
   const { user, invalidateSession } = useAuth();
   const token = sessionStorage.getItem("meen-talab-sho.token");
+
+  const dispatch = useDispatch();
+
+  const cartResult = useSelector((state) =>
+    order ? state.appData.cartsByOrderId[order.id] : null,
+  );
 
   const [category, setCategory] = useState("");
   const [adding, setAdding] = useState(false);
@@ -41,17 +48,18 @@ export default function MenuPage() {
     setAdding(false);
   }, [restaurantId, order?.id, user?.id, token]);
 
-  // Load the restaurant details and menu together.
+  // Load the menu and keep the order's cart in Redux.
   useEffect(() => {
     let active = true;
+    const cartRequest = order ? dispatch(loadCart(order.id)) : null;
 
     Promise.all([
       getRestaurant(restaurantId, token),
       getRestaurantMenu(restaurantId, token),
-      order ? getMyCart(order.id, token) : Promise.resolve(null),
+      cartRequest ? cartRequest.unwrap() : Promise.resolve(null),
     ])
-      // Keep both replies for the current page.
-      .then(([restaurant, items, cart]) => {
+      // Keep only the restaurant and menu in local state.
+      .then(([restaurant, items]) => {
         if (!active) return;
 
         setResult({
@@ -59,14 +67,13 @@ export default function MenuPage() {
           status: "ready",
           restaurant,
           items,
-          cart,
         });
       })
-      // Handle missing restaurants and failed requests.
+      // Handle both service errors and Redux errors.
       .catch((error) => {
-        if (!active) return;
+        if (!active || error?.name === "AbortError") return;
 
-        const httpStatus = error.response?.status;
+        const httpStatus = error?.status ?? error.response?.status;
 
         if (httpStatus === 401) {
           invalidateSession(token);
@@ -90,11 +97,12 @@ export default function MenuPage() {
         }
       });
 
-    // Ignore replies from the previous restaurant or session.
+    // Ignore old replies and stop tracking the previous cart request.
     return () => {
       active = false;
+      cartRequest?.abort();
     };
-  }, [restaurantId, token, key, invalidateSession]);
+  }, [dispatch, restaurantId, order?.id, token, key, invalidateSession]);
 
   //  Update the selected category .
   function handleCategoryChange(e) {
@@ -128,6 +136,23 @@ export default function MenuPage() {
     return (
       <button type="button" onClick={reloadMenu}>
         Try Again?!
+      </button>
+    );
+  }
+
+  if (
+    order &&
+    (!cartResult ||
+      cartResult.status === "idle" ||
+      cartResult.status === "loading")
+  ) {
+    return <p role="status">Your cart is loading...</p>;
+  }
+
+  if (order && cartResult.status !== "ready") {
+    return (
+      <button type="button" onClick={reloadMenu}>
+        Tyr Again?!
       </button>
     );
   }
@@ -204,7 +229,7 @@ export default function MenuPage() {
           key={JSON.stringify([order.id, user?.id, token])}
           restaurant={result.restaurant}
           items={result.items}
-          cart={result.cart}
+          cart={cartResult.data}
           onBusyChange={setAdding}
         />
       )}

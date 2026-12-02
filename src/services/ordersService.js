@@ -190,3 +190,18 @@ export async function deleteCartItem(orderId, itemId, token) {
     );
     return response.data.data;
 }
+
+// Leave one open order as a participant.
+export async function leaveGroupOrder(orderId, token) {
+    const response = await axios.delete(
+        `/api/group-orders/${encodeURIComponent(orderId)}/members/me`,
+        {
+            timeout: 10000,
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        },
+    );
+
+    return response.data.data;
+}
