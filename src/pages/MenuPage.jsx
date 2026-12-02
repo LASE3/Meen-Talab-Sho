@@ -5,6 +5,8 @@ import {
   getRestaurant,
   getRestaurantMenu,
 } from "../services/restaurantsService.js";
+import { getMyCart } from "../services/ordersService.js";
+import AddToCartPanel from "../components/AddToCartPanel.jsx";
 
 // Show a restaurant menu directly or inside an order.
 export default function MenuPage() {
@@ -17,6 +19,7 @@ export default function MenuPage() {
   const token = sessionStorage.getItem("meen-talab-sho.token");
 
   const [category, setCategory] = useState("");
+  const [adding, setAdding] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState(null);
 
@@ -35,6 +38,7 @@ export default function MenuPage() {
   // Reset the filter when the restaurant, order, or account changes.
   useEffect(() => {
     setCategory("");
+    setAdding(false);
   }, [restaurantId, order?.id, user?.id, token]);
 
   // Load the restaurant details and menu together.
@@ -44,9 +48,10 @@ export default function MenuPage() {
     Promise.all([
       getRestaurant(restaurantId, token),
       getRestaurantMenu(restaurantId, token),
+      order ? getMyCart(order.id, token) : Promise.resolve(null),
     ])
       // Keep both replies for the current page.
-      .then(([restaurant, items]) => {
+      .then(([restaurant, items, cart]) => {
         if (!active) return;
 
         setResult({
@@ -54,6 +59,7 @@ export default function MenuPage() {
           status: "ready",
           restaurant,
           items,
+          cart,
         });
       })
       // Handle missing restaurants and failed requests.
@@ -143,7 +149,7 @@ export default function MenuPage() {
       {order && <p>Order: {order.title}</p>}
 
       <Link to={backTo}>{order ? "Back to Order" : "Back to Restaurants"}</Link>
-      <button type="button" onClick={reloadMenu}>
+      <button type="button" onClick={reloadMenu} disabled={adding}>
         Update List
       </button>
 
@@ -191,6 +197,16 @@ export default function MenuPage() {
             ))}
           </tbody>
         </table>
+      )}
+
+      {order && (
+        <AddToCartPanel
+          key={JSON.stringify([order.id, user?.id, token])}
+          restaurant={result.restaurant}
+          items={result.items}
+          cart={result.cart}
+          onBusyChange={setAdding}
+        />
       )}
     </section>
   );

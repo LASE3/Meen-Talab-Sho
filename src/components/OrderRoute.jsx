@@ -64,6 +64,11 @@ export default function OrderRoute() {
     };
   }, [orderId, token, key, invalidateSession]);
 
+  // Load the order and its pages again.
+  function reloadOrder() {
+    setAttempt((value) => value + 1);
+  }
+
   if (result?.key !== key) {
     return <p role="status">The order is loading..</p>;
   }
@@ -89,5 +94,5 @@ export default function OrderRoute() {
     );
   }
 
-  return <Outlet context={{ order: result.order }} />;
+  return <Outlet context={{ order: result.order, reloadOrder }} />;
 }

@@ -1,7 +1,8 @@
-import React, { use, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import useAuth from "../hooks/useAuth";
-import { getMyOrders } from "../services/ordersService.js";
+import { useDispatch, useSelector } from "react-redux";
+import useAuth from "../hooks/useAuth.js";
+import { getOrdersKey, loadMyOrders } from "../store/appDataThunks.js";
 
 const statuses = [
   "Open",
@@ -16,71 +17,63 @@ const statuses = [
 export default function MyOrderPage() {
   const { user, invalidateSession } = useAuth();
   const token = sessionStorage.getItem("meen-talab-sho.token");
+  const dispatch = useDispatch();
+  const result = useSelector((state) => state.appData.myOrders);
 
   const [roleFilter, setRoleFilter] = useState("all");
   const [statesFilter, setStatusFilter] = useState("");
-  const [attemt, setAttempt] = useState(0);
-  const [result, setResult] = useState(null);
+  const [attempt, setAttempt] = useState(0);
 
-  const key = JSON.stringify([
-    user?.id,
-    token,
-    roleFilter,
-    statesFilter,
-    attemt,
-  ]);
+  const key = getOrdersKey({
+    role: roleFilter,
+    status: statesFilter,
+  });
 
-  // Load the order for the current account and fillters.
+  const loading =
+    result?.key !== key ||
+    result.status === "idle" ||
+    result.status === "loading";
+
+  // Request orders with the current filters.
   useEffect(() => {
     let active = true;
 
-    getMyOrders(token, {
-      role: roleFilter,
-      status: statesFilter,
-    })
-      // Keep only the current request's results.
-      .then((orders) => {
-        if (active) {
-          setResult({ key, status: "ready", orders });
-        }
-      })
-      // Handle session expiry and failed requests.
-      .catch((error) => {
-        if (!active) return;
+    const request = dispatch(
+      loadMyOrders({
+        role: roleFilter,
+        status: statesFilter,
+      }),
+    );
 
-        const httpStatus = error.response?.status;
-        const apiCode = error.response?.data?.error?.code;
+    // Handle errors only while this request belongs to the page.
+    request.unwarp().catch((error) => {
+      if (!active || error?.name === "AbortError") return;
 
-        if (httpStatus === 401) {
-          invalidateSession(token);
-          return;
-        }
+      if (error?.response?.status === 401) {
+        invalidateSession(token);
+        return;
+      }
 
-        const problem =
-          httpStatus === 403
-            ? "forbidden"
-            : apiCode === "INVALID_FILTER"
-              ? "invalidFilters"
-              : "error";
+      if (
+        error?.response?.status === 403 &&
+        error?.code !== "INVALID_FILTERS"
+      ) {
+        console.error(
+          "ORDERS_LOAD_FAILED",
+          error.response?.data?.error?.code ?? error.code ?? "UNKNOWN_ERROR",
+        );
+      }
+    });
 
-        setResult({ key, status: problem });
-
-        if (problem === "error") {
-          console.error(
-            "ORDERS_LOAD_FAILED",
-            apiCode ?? error.code ?? "UNKNOWN_ERROR",
-          );
-        }
-      });
-
-    // Ignore replies from older filters or sessions,
+    // Stop using this rquest after filters change or the page closes.
     return () => {
       active = false;
+      request.abort();
     };
-  }, [token, roleFilter, statesFilter, key, invalidateSession]);
+  }, [dispatch, roleFilter, statesFilter, token, invalidateSession, attempt]);
 
   // Update the role used to filter orders.
-  function habdleRoleChnage(e) {
+  function handleRoleChange(e) {
     setRoleFilter(e.target.value);
   }
 
@@ -96,15 +89,15 @@ export default function MyOrderPage() {
 
   // Show loading, error , empty results, or the current orders.
   function renderOrders() {
-    if (result?.key !== key) {
-      return <p role="status">Orders are loading..</p>;
+    if (loading) {
+      return <p role="status">Orders are loading...</p>;
     }
 
-    if (result.status === "forbidden") {
+    if (result.error?.status === 403) {
       return <p>You cannot access this orders list.</p>;
     }
 
-    if (result.status === "invalidFilters") {
+    if (result.error?.code === "INVALID_FILTER") {
       return <p>Choose a valid role and status.</p>;
     }
 
@@ -116,7 +109,7 @@ export default function MyOrderPage() {
       );
     }
 
-    if (result.orders.length === 0) {
+    if (result.data.length === 0) {
       return (
         <p>
           {roleFilter !== "all" || statesFilter !== ""
@@ -128,7 +121,7 @@ export default function MyOrderPage() {
     return (
       <ul>
         {/* Keep each order separate using its own ID. */}
-        {result.orders.map((order) => (
+        {result.data.map((order) => (
           <li key={order.id}>
             <h3>{order.title}</h3>
             <p>Restaurant: {order.restaurantName}</p>
@@ -162,7 +155,7 @@ export default function MyOrderPage() {
       <div>
         <label htmlFor="orders-role">My roles</label>
 
-        <select id="orders-role" value={roleFilter} onChange={habdleRoleChnage}>
+        <select id="orders-role" value={roleFilter} onChange={handleRoleChange}>
           <option value="all">All My Orders</option>
           <option value="organizer">I Organizer</option>
           <option value="member">I Participate in</option>
@@ -188,11 +181,7 @@ export default function MyOrderPage() {
         </select>
       </div>
 
-      <button
-        type="button"
-        onClick={reloadOrders}
-        disabled={result?.key !== key}
-      >
+      <button type="button" onClick={reloadOrders} disabled={loading}>
         Update Orders!
       </button>
 

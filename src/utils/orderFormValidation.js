@@ -9,9 +9,9 @@ export const orderMessages = {
 };
 
 // Check the values and prepare the API payload.
-export function validateOrderForm(values, restaurants, now = Date.now()) {
+export function validateOrderForm(values, restaurants = null, now = Date.now()) {
   const errors = {};
-  const restaurant = restaurants.find(
+  const restaurant = restaurants?.find(
     (item) => item.id === values.restaurantId,
   );
 
@@ -27,10 +27,10 @@ export function validateOrderForm(values, restaurants, now = Date.now()) {
 
   const deliveryFeeFils = feeParts
     ? Number(feeParts[1]) * 1000 +
-      Number((feeParts[2] ?? "").padEnd(3, "0"))
+    Number((feeParts[2] ?? "").padEnd(3, "0"))
     : NaN;
 
-  if (!restaurant?.isOpen) {
+  if (restaurants !== null && !restaurant?.isOpen) {
     errors.restaurantId = orderMessages.restaurantId;
   }
 
