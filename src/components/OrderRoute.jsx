@@ -1,8 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, Outlet, useParams } from "react-router-dom";
 import useAuth from "../hooks/useAuth.js";
 import { loadGroupOrder } from "../store/appDataThunks.js";
+import useOrderDeadline from "../hooks/useOrderDeadline.js";
+import LockOrderButton from "./LockOrderButton.jsx";
+import ReopenOrderForm from "./ReopenOrderForm.jsx";
 
 // Start a new membership check when the order or session changes.
 export default function OrderRoute() {
@@ -23,6 +26,18 @@ function OrderLoader({ orderId, token }) {
 
   const [attempt, setAttempt] = useState(0);
   const [completedAttempt, setCompletedAttempt] = useState(null);
+
+  // Reload the order and its child pages/
+  const reloadOrder = useCallback(() => {
+    setAttempt((value) => value + 1);
+  }, []);
+
+  const checkedOrder =
+    completedAttempt === attempt && result?.status === "ready"
+      ? result.data
+      : null;
+
+  const secondsLeft = useOrderDeadline(checkedOrder, reloadOrder);
 
   // Load fresh data before showing the order's pages.
   useEffect(() => {
@@ -56,11 +71,6 @@ function OrderLoader({ orderId, token }) {
     };
   }, [dispatch, orderId, token, attempt, invalidateSession]);
 
-  // Reload the order and its child pages.
-  function reloadOrder() {
-    setAttempt((value) => value + 1);
-  }
-
   if (
     completedAttempt !== attempt ||
     !result ||
@@ -92,5 +102,21 @@ function OrderLoader({ orderId, token }) {
     );
   }
 
-  return <Outlet context={{ order: result.data, reloadOrder }} />;
+  return (
+    <>
+      {secondsLeft !== null && (
+        <p role="timer">
+          {secondsLeft > 0
+            ? `Timer left: ${Math.floor(secondsLeft / 60)}m ${secondsLeft % 60}s`
+            : "Ordering time has ended."}
+        </p>
+      )}
+
+      <LockOrderButton order={result.data} reloadOrder={reloadOrder} />
+
+      <ReopenOrderForm order={result.data} reloadOrder={reloadOrder} />
+
+      <Outlet context={{ order: result.data, reloadOrder }} />
+    </>
+  );
 }

@@ -205,3 +205,35 @@ export async function leaveGroupOrder(orderId, token) {
 
     return response.data.data;
 }
+
+// Lock one open order as its organizer.
+export async function lockGroupOrder(orderId, token) {
+    const respone = await axios.post(
+        `/api/group-orders/${encodeURIComponent(orderId)}/lock`,
+        {},
+        {
+            timeout: 10000,
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        },
+    );
+
+    return respone.data.data;
+}
+
+// Reopen a locked order with va;od mew times.
+export async function reopenGroupOrder(orderId, { closesAt, expectedAt }, token,) {
+    const response = await axios.post(
+        `/api/group-orders/${encodeURIComponent(orderId)}/reopen`,
+        { closesAt, expectedAt },
+        {
+            timeout: 10000,
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        },
+    );
+
+    return response.data.data;
+}
