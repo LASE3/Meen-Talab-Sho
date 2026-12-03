@@ -237,3 +237,32 @@ export async function reopenGroupOrder(orderId, { closesAt, expectedAt }, token,
 
     return response.data.data;
 }
+
+// Confrim an externally  placed order and freeze its bill.
+export async function confirmGroupOrder(orderId, token) {
+    const response = await axios.post(
+        `/api/group-orders/${encodeURIComponent(orderId)}/confirm`,
+        {},
+        {
+            timeout: 10000,
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        },
+    );
+    return response.data.data;
+}
+
+// Get the current user's bill for one order.
+export async function getMyBill(orderId, token) {
+    const response = await axios.get(
+        `/api/group-orders/${encodeURIComponent(orderId)}/bill`,
+        {
+            timeout: 10000,
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        },
+    );
+    return response.data.data;
+}

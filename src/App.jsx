@@ -19,6 +19,8 @@ import OrderDetailsPage from "./pages/OrderDetailsPage.jsx";
 import EditOrderPage from "./pages/EditOrderPage.jsx";
 import MyCartPage from "./pages/MyCartPage.jsx";
 import AppDataProvider from "./components/AppDataProvider.jsx";
+import OrderSummaryPage from "./pages/OrderSummaryPage.jsx";
+import MyBillPage from "./pages/MyBillPage.jsx";
 
 // Connect the app pages and route guards.
 export default function App() {
@@ -41,16 +43,10 @@ export default function App() {
                   <Route index element={<OrderDetailsPage />} />
                   <Route path="cart" element={<MyCartPage />} />
                   <Route path="menu" element={<MenuPage />} />
-                  <Route
-                    path="billing"
-                    element={<PagePlaceholder title="Billing Page" />}
-                  />
+                  <Route path="billing" element={<MyBillPage />} />
                   <Route element={<OrganizerRoute />}>
                     <Route path="edit" element={<EditOrderPage />} />
-                    <Route
-                      path="summary"
-                      element={<PagePlaceholder title="Order Summary Page" />}
-                    />
+                    <Route path="summary" element={<OrderSummaryPage />} />
                   </Route>
                 </Route>
 
