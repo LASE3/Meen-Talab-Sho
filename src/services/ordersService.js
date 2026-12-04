@@ -266,3 +266,34 @@ export async function getMyBill(orderId, token) {
     );
     return response.data.data;
 }
+
+// Change the order status using an allowed transititon.
+export async function updateOrdersStatus(orderId, status, token) {
+    const response = await axios.patch(
+        `/api/group-orders/${encodeURIComponent(orderId)}/status`,
+        { status },
+        {
+            timeout: 10000,
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        },
+    );
+
+    return response.data.data;
+}
+
+// Record or correct one member's full payment.
+export async function updateMemberPayment(orderId, userId, paid, token) {
+    const response = await axios.patch(
+        `/api/group-orders/${encodeURIComponent(orderId)}/members/${encodeURIComponent(userId)}/payment`,
+        { paid },
+        {
+            timeout: 10000,
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        },
+    );
+    return response.data.data;
+}

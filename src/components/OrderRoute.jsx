@@ -6,6 +6,7 @@ import { loadGroupOrder } from "../store/appDataThunks.js";
 import useOrderDeadline from "../hooks/useOrderDeadline.js";
 import LockOrderButton from "./LockOrderButton.jsx";
 import ReopenOrderForm from "./ReopenOrderForm.jsx";
+import OrderStatusActions from "./OrderStatusActions.jsx";
 
 // Start a new membership check when the order or session changes.
 export default function OrderRoute() {
@@ -111,6 +112,8 @@ function OrderLoader({ orderId, token }) {
             : "Ordering time has ended."}
         </p>
       )}
+      
+      <OrderStatusActions order={result.data} reloadOrder={reloadOrder} />
 
       <LockOrderButton order={result.data} reloadOrder={reloadOrder} />
 

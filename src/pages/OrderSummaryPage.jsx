@@ -3,6 +3,7 @@ import { Link, useOutletContext } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import { getOrderSummary } from "../services/ordersService.js";
 import ConfirmOrderPanel from "../components/ConfirmOrderPanel.jsx";
+import MemberPaymentsTable from "../components/MemberPaymentsTable.jsx";
 
 // Format an API amount in Jordanian dinars.
 function formatMoney(fils) {
@@ -147,29 +148,7 @@ export default function OrderSummaryPage() {
         </table>
       )}
 
-      <h3>Member Bills</h3>
-      <table border="1">
-        <thead>
-          <tr>
-            <th scope="col">Member</th>
-            <th scope="col">Food</th>
-            <th scope="col">Delivery share</th>
-            <th scope="col">Total</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {/* Use each member's amounts returned by the API. */}
-          {summary.bills.map((bill) => (
-            <tr key={bill.userId}>
-              <td>{bill.name}</td>
-              <td dir="ltr">{formatMoney(bill.foodTotalFils)}</td>
-              <td dir="ltr">{formatMoney(bill.deliveryShareFils)}</td>
-              <td dir="ltr">{formatMoney(bill.totalFils)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <MemberPaymentsTable summary={summary} />
 
       <p>Food total: {formatMoney(summary.foodTotalFils)}</p>
       <p>Delivery: {formatMoney(summary.deliveryFeeFils)}</p>
