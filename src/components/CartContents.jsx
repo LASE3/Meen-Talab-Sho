@@ -348,22 +348,21 @@ export default function CartContents({ cart }) {
               />
               {errors.note && <p role="alert">{errors.note}</p>}
             </div>
-
-            <div className="page-actions form-field-wide">
-              <button type="submit">
-                {busy ? "Saving..." : "Save changes"}
-              </button>
-            </div>
           </fieldset>
 
-          <button
-            className="secondary"
-            type="button"
-            onClick={cancelEdit}
-            disabled={busy}
-          >
-            Cancel
-          </button>
+          <div className="page-actions detail-card-actions">
+            <button type="submit" disabled={busy || Boolean(notice)}>
+              {busy ? "Saving..." : "Save Changes"}
+            </button>
+            <button
+              className="secondary"
+              type="button"
+              onClick={cancelEdit}
+              disabled={busy}
+            >
+              Cancel
+            </button>
+          </div>
         </form>
       )}
     </section>

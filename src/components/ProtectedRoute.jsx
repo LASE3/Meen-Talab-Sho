@@ -9,14 +9,28 @@ export default function ProtectedRoute({ allowedRoles }) {
   const location = useLocation();
 
   if (status === "checking") {
-    return <p role="status">Checking...</p>;
+    return (
+      <p className="loading-state" role="status">
+        Checking your session...
+      </p>
+    );
   }
 
   if (status === "error") {
     return (
-      <button type="button" onClick={retrySessionCheck}>
-        Try Again!?
-      </button>
+      <section className="empty-state" aria-labelledby="session-error-title">
+        <h2 id="session-error-title">We couldn't check your session.</h2>
+
+        <p>Please try again in a moment.</p>
+
+        <button
+          className="button-primary"
+          type="button"
+          onClick={retrySessionCheck}
+        >
+          Try again
+        </button>
+      </section>
     );
   }
 

@@ -102,13 +102,23 @@ export default function OrderDetailPage() {
         </span>
       </div>
 
-      <nav className="order-links" aria-label="Order pages">
-        <Link to="/orders">All orders</Link>
-        <Link to={`${orderPath}/menu`}>Menu</Link>
-        <Link to={`${orderPath}/cart`}>My Cart</Link>
-        <Link to={`${orderPath}/billing`}>My Bill</Link>
+      <nav className="page-actions order-page-actions" aria-label="Order pages">
+        <Link className="button button-secondary" to="/orders">
+          All orders
+        </Link>
+        <Link className="button button-secondary" to={`${orderPath}/menu`}>
+          Menu
+        </Link>
+        <Link className="button button-secondary" to={`${orderPath}/cart`}>
+          My Cart
+        </Link>
+        <Link className="button button-secondary" to={`${orderPath}/billing`}>
+          My Bill
+        </Link>
         {order.isOrganizer && (
-          <Link to={`${orderPath}/summary`}>Order Summary</Link>
+          <Link className="button button-secondary" to={`${orderPath}/summary`}>
+            Order Summary
+          </Link>
         )}
       </nav>
 
@@ -167,7 +177,7 @@ export default function OrderDetailPage() {
               <dd>{order.note || "No note."}</dd>
             </div>
           </dl>
-          <div className="page-actions">
+          <div className="page-actions detail-card-actions">
             <button
               className="button-secondary"
               type="button"
@@ -176,7 +186,10 @@ export default function OrderDetailPage() {
               Refresh order
             </button>
             {order.isOrganizer && order.status === "Open" && (
-              <Link className="text-link" to={`${orderPath}/edit`}>
+              <Link
+                className="button button-secondary"
+                to={`${orderPath}/edit`}
+              >
                 Edit order
               </Link>
             )}

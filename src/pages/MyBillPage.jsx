@@ -112,9 +112,13 @@ export default function MyBillpage() {
         </span>
       </div>
 
-      <nav className="order-links" aria-label="Order pages">
-        <Link to={orderPath}>Order Details</Link>
-        <Link to={`${orderPath}/cart`}>My Cart</Link>
+      <nav className="page-actions order-page-actions" aria-label="Order pages">
+        <Link className="button button-secondary" to={orderPath}>
+          Order Details
+        </Link>
+        <Link className="button button-secondary" to={`${orderPath}/cart`}>
+          My Cart
+        </Link>
       </nav>
 
       <p className="notice">
@@ -125,7 +129,7 @@ export default function MyBillpage() {
 
       <div className="details-grid billing-grid">
         <section className="detail-card">
-          <div className="page-heading">
+          <div className="card-heading">
             <h3>Your items</h3>
             <button
               className="button-secondary"

@@ -103,21 +103,24 @@ export default function OrderSummaryPage() {
         </span>
       </div>
 
-      <div className="page-actions">
+      <nav
+        className="page-actions order-page-actions"
+        aria-label="Summary actions"
+      >
         <Link
-          className="text-link"
+          className="button button-secondary"
           to={`/orders/${encodeURIComponent(order.id)}`}
         >
           Back to order details
         </Link>
         <button
-          className="button-secondary"
+          className="button button-secondary"
           type="button"
           onClick={reloadOrder}
         >
           Refresh summary
         </button>
-      </div>
+      </nav>
 
       {summary.status === "Cancelled" ? (
         <p className="notice">This order is cancelled. No payment is due.</p>
