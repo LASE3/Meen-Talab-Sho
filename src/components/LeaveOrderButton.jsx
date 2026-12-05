@@ -108,7 +108,12 @@ export default function LeaveOrderButton() {
   if (!canLeave) return null;
 
   return (
-    <button type="button" onClick={handleLeave} disabled={busy}>
+    <button
+      className="button-danger"
+      type="button"
+      onClick={handleLeave}
+      disabled={busy}
+    >
       {busy ? "Leaving..." : "Leave Order"}
     </button>
   );

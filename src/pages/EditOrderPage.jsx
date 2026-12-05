@@ -177,19 +177,26 @@ function EditOrderForm({ order, token, reloadOrder }) {
   }
 
   return (
-    <section>
-      <h2>Edit Order</h2>
-      <p>Restaurant: {order.restaurantName}</p>
+    <section className="page-panel form-page">
+      <div className="page-heading">
+        <div>
+          <span className="eyebrow">MAKE IT YOURS</span>
+          <h2>Edit Order</h2>
+          <p>Update the plan for your order from {order.restaurantName}.</p>
+        </div>
+      </div>
 
-      <Link to={`/orders/${encodeURIComponent(order.id)}`}>
-        Back to Order Details
-      </Link>
+      <div className="toolbar">
+        <Link to={`/orders/${encodeURIComponent(order.id)}`}>
+          Back to Order Details
+        </Link>
+      </div>
 
-      <form onSubmit={handleSubmit} noValidate>
-        <fieldset disabled={state.submitting}>
+      <form className="structured-form" onSubmit={handleSubmit} noValidate>
+        <fieldset className="form-grid" disabled={state.submitting}>
           {/* Show the editable text, dat, and fee fields */}
           {fields.map((field) => (
-            <div key={field.name}>
+            <div className="form-field" key={field.name}>
               <label htmlFor={`edit-${field.name}`}>{field.label}</label>
 
               <input
@@ -210,7 +217,7 @@ function EditOrderForm({ order, token, reloadOrder }) {
             </div>
           ))}
 
-          <div>
+          <div className="form-field full-width">
             <label htmlFor="edit-note">Note (optional)</label>
 
             <textarea
@@ -223,9 +230,11 @@ function EditOrderForm({ order, token, reloadOrder }) {
             {state.errors.note && <p role="alert">{state.errors.note}</p>}
           </div>
 
-          <button type="submit">
-            {state.submitting ? "Saving..." : "Save Changes"}
-          </button>
+          <div className="form-actions full-width">
+            <button className="button-primary" type="submit">
+              {state.submitting ? "Saving..." : "Save Changes"}
+            </button>
+          </div>
         </fieldset>
       </form>
     </section>

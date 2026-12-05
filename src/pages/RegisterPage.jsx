@@ -1,7 +1,8 @@
 import React from "react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { registerUser } from "../services/authService.js";
+import PasswordField from "../components/PasswordField.jsx";
 
 // Show the account registration form.
 export default function RegisterPage() {
@@ -104,66 +105,187 @@ export default function RegisterPage() {
     }
   };
   return (
-    <form onSubmit={handleSubmit} noValidate>
-      <div>
-        <label htmlFor="name">Name:</label>
-        <input
-          type="text"
-          id="name"
-          name="name"
-          value={formData.name}
-          onChange={handleChange}
-          disabled={isLoading}
-          required
-        />
-        {errors.name && <span className="error">{errors.name}</span>}
+    <section className="auth-layout" aria-labelledby="register-title">
+      <aside className="auth-story">
+        <span className="auth-story-kicker">THERE’S ROOM FOR EVERYONE.</span>
+        <div className="auth-orbit" aria-hidden="true">
+          <span className="auth-orbit-inner">
+            <svg viewBox="0 0 80 80" fill="none">
+              <circle
+                cx="40"
+                cy="30"
+                r="9"
+                stroke="currentColor"
+                strokeWidth="2.5"
+              />
+              <path
+                d="M23 60v-5a17 17 0 0 1 34 0v5M16 26a7 7 0 0 0 0 14M64 26a7 7 0 0 1 0 14M8 58v-4a12 12 0 0 1 10-12M72 58v-4a12 12 0 0 0-10-12"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+            </svg>
+          </span>
+          <span className="auth-orbit-dot auth-orbit-dot-one" />
+          <span className="auth-orbit-dot auth-orbit-dot-two" />
+          <span className="auth-orbit-dot auth-orbit-dot-three" />
+        </div>
+        <h2 className="auth-story-title">
+          Your people.
+          <br />
+          Your favorite food.
+        </h2>
+        <p className="auth-story-description">
+          From office lunch to dinner with friends, make the next group order
+          feel effortless.
+        </p>
+        <ul className="auth-features">
+          <li>
+            <span>01</span> Start a group or join with a code
+          </li>
+          <li>
+            <span>02</span> Choose your food, your way
+          </li>
+          <li>
+            <span>03</span> Know exactly what you owe
+          </li>
+        </ul>
+      </aside>
+
+      <div className="auth-form-panel">
+        <span className="auth-eyebrow">PULL UP A CHAIR</span>
+        <h2 className="auth-title" id="register-title">
+          Join the table.
+        </h2>
+        <p className="auth-description">
+          Create your account and order something good.
+        </p>
+
+        <form className="auth-form" onSubmit={handleSubmit} noValidate>
+          <div className="form-field">
+            <label htmlFor="name">Your name</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              autoComplete="name"
+              placeholder="What should we call you?"
+              dir="auto"
+              value={formData.name}
+              onChange={handleChange}
+              disabled={isLoading}
+              aria-invalid={Boolean(errors.name)}
+              aria-describedby={errors.name ? "register-name-error" : undefined}
+              required
+            />
+            {errors.name && (
+              <span
+                className="field-error"
+                id="register-name-error"
+                role="alert"
+              >
+                {errors.name}
+              </span>
+            )}
+          </div>
+          <div className="form-field">
+            <label htmlFor="email">Email address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              dir="ltr"
+              value={formData.email}
+              onChange={handleChange}
+              disabled={isLoading}
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={
+                errors.email ? "register-email-error" : undefined
+              }
+              required
+            />
+            {errors.email && (
+              <span
+                className="field-error"
+                id="register-email-error"
+                role="alert"
+              >
+                {errors.email}
+              </span>
+            )}
+          </div>
+          <div className="form-field">
+            <label htmlFor="password">Password</label>
+            <PasswordField
+              id="password"
+              name="password"
+              autoComplete="new-password"
+              placeholder="Create a password"
+              dir="ltr"
+              value={formData.password}
+              onChange={handleChange}
+              disabled={isLoading}
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={
+                errors.password
+                  ? "register-password-error"
+                  : "register-password-hint"
+              }
+              required
+            />
+            {errors.password ? (
+              <span
+                className="field-error"
+                id="register-password-error"
+                role="alert"
+              >
+                {errors.password}
+              </span>
+            ) : (
+              <small className="field-hint" id="register-password-hint">
+                Use 8–72 characters.
+              </small>
+            )}
+          </div>
+          <div className="form-field">
+            <label htmlFor="confirmPassword">Confirm password</label>
+            <PasswordField
+              id="confirmPassword"
+              name="confirmPassword"
+              visibilityLabel="confirm password"
+              autoComplete="new-password"
+              placeholder="Enter your password again"
+              dir="ltr"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              disabled={isLoading}
+              aria-invalid={Boolean(errors.confirmPassword)}
+              aria-describedby={
+                errors.confirmPassword ? "register-confirm-error" : undefined
+              }
+              required
+            />
+            {errors.confirmPassword && (
+              <span
+                className="field-error"
+                id="register-confirm-error"
+                role="alert"
+              >
+                {errors.confirmPassword}
+              </span>
+            )}
+          </div>
+          <button className="button-primary" type="submit" disabled={isLoading}>
+            {isLoading ? "Creating your account..." : "Create account"}
+            {!isLoading && <span aria-hidden="true">↗</span>}
+          </button>
+        </form>
+        <p className="auth-switch">
+          Already have a seat? <Link to="/login">Log in</Link>
+        </p>
       </div>
-      <div>
-        <label htmlFor="email">Email:</label>
-        <input
-          type="email"
-          id="email"
-          name="email"
-          value={formData.email}
-          onChange={handleChange}
-          disabled={isLoading}
-          required
-        />
-        {errors.email && <span className="error">{errors.email}</span>}
-      </div>
-      <div>
-        <label htmlFor="password">Password:</label>
-        <input
-          type="password"
-          id="password"
-          name="password"
-          value={formData.password}
-          onChange={handleChange}
-          disabled={isLoading}
-          required
-        />
-        {errors.password && <span className="error">{errors.password}</span>}
-      </div>
-      <div>
-        <label htmlFor="confirmPassword">Confirm Password:</label>
-        <input
-          type="password"
-          id="confirmPassword"
-          name="confirmPassword"
-          value={formData.confirmPassword}
-          onChange={handleChange}
-          disabled={isLoading}
-          required
-        />
-        {errors.confirmPassword && (
-          <span className="error">{errors.confirmPassword}</span>
-        )}
-      </div>
-      <div>
-        <button type="submit" disabled={isLoading}>
-          {isLoading ? "Registering..." : "Register"}
-        </button>
-      </div>
-    </form>
+    </section>
   );
 }

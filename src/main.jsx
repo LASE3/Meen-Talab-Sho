@@ -1,18 +1,59 @@
-import React from 'react';
-import { createRoot } from 'react-dom/client';
-import App from './App.jsx';
-import { startMocking } from './mocks/browser.js';
+import React from "react";
+import { createRoot } from "react-dom/client";
+import AppErrorBoundary from "./components/AppErrorBoundary.jsx";
+import "./styles.css";
 
-startMocking()
-  // Show React after the mock API is ready.
-  .then(() => {
-    createRoot(document.getElementById('root')).render(
-      <React.StrictMode><App /></React.StrictMode>
+const root = createRoot(document.getElementById("root"));
+
+// Keep the page visible while startup is still running.
+function StartupScreen({ failed = false }) {
+  return (
+    <main className="boot-screen" dir="rtl">
+      <section className="startup-card" aria-live="polite">
+        <div className="startup-mark" aria-hidden="true">
+          م
+        </div>
+        <p className="eyebrow">مين طالب شو؟</p>
+        <h1>{failed ? "تعذّر فتح الصفحة" : "نجهّز طلباتك..."}</h1>
+        <p role={failed ? "alert" : "status"}>
+          {failed
+            ? "أعد تحميل الصفحة للمحاولة مرة أخرى."
+            : "لحظات وتكون كل التفاصيل أمامك."}
+        </p>
+        {failed ? (
+          <button type="button" onClick={() => window.location.reload()}>
+            إعادة المحاولة
+          </button>
+        ) : (
+          <span className="loading-dots" aria-hidden="true">
+            •••
+          </span>
+        )}
+      </section>
+    </main>
+  );
+}
+
+root.render(<StartupScreen />);
+
+// Start the API before mounting pages that make requests.
+async function startApplication() {
+  try {
+    const { startMocking } = await import("./mocks/browser.js");
+    await startMocking();
+    const { default: App } = await import("./App.jsx");
+
+    root.render(
+      <React.StrictMode>
+        <AppErrorBoundary>
+          <App />
+        </AppErrorBoundary>
+      </React.StrictMode>,
     );
-  })
-  // Show a clear message if startup fails.
-  .catch((error) => {
-    console.error('Mock API failed to start:', error);
-    document.getElementById('root').textContent =
-      'تعذّر تشغيل المحاكاة. افتح Console للتفاصيل. استخدم npm run dev ثم localhost.';
-  });
+  } catch (error) {
+    console.error("APP_STARTUP_FAILED", error);
+    root.render(<StartupScreen failed />);
+  }
+}
+
+startApplication();

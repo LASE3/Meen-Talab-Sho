@@ -2,8 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import { addCartItem } from "../services/ordersService.js";
-import { current } from "@reduxjs/toolkit";
-import { api } from "../services/authService.js";
 import { useSelector } from "react-redux";
 import { selectCartQuantity } from "../store/appDataSlice.js";
 
@@ -158,40 +156,55 @@ export default function AddToCartPanel({
   }
 
   return (
-    <section>
-      <h3>My Cart({cartQuantity})</h3>
+    <section className="detail-card add-cart-panel">
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">MAKE IT YOURS</p>
+          <h3>Add to your order</h3>
+          <p>Pick your meal and leave the kitchen a note.</p>
+        </div>
+        <span className="status-badge">{cartQuantity} in your cart</span>
+      </div>
 
       {cart.items.length === 0 ? (
-        <p>Your cart is empty.</p>
+        <p className="notice">
+          Your cart is empty. Your next favourite is on the menu.
+        </p>
       ) : (
-        <ul>
+        <ul className="mini-cart-list">
           {/* Show the saved cart lines returned by the API. */}
           {cart.items.map((item) => (
             <li key={item.id}>
-              {item.name} - Quantity: {item.quantity} -{" "}
-              {item.note || " No note."}
+              <div>
+                <strong>{item.name}</strong>
+                <p>{item.note || "No preparation note"}</p>
+              </div>
+              <span className="status-badge">× {item.quantity}</span>
             </li>
           ))}
         </ul>
       )}
 
       {!orderOpen ? (
-        <p>This order is closed. You cannot add items.</p>
+        <p className="notice">This order is closed. You cannot add items.</p>
       ) : !restaurant.isOpen ? (
-        <p>The resaurant is closed. You cannot add items.</p>
+        <p className="notice">
+          This restaurant is closed. You cannot add items.
+        </p>
       ) : !hasProducts ? (
-        <p>NO products are avaible right now.</p>
+        <p className="notice">No products are available right now.</p>
       ) : (
         <form onSubmit={handleSubmit} noValidate>
-          <fieldset disabled={submitting}>
-            <div>
-              <label htmlFor="cart-product">Product: </label>
+          <fieldset className="form-grid" disabled={submitting}>
+            <div className="form-field">
+              <label htmlFor="cart-product">Your meal</label>
 
               <select
                 id="cart-product"
                 name="productId"
                 value={values.productId}
                 onChange={handleChange}
+                aria-invalid={Boolean(errors.productId)}
                 required
               >
                 <option value="">Choose a product</option>
@@ -212,7 +225,7 @@ export default function AddToCartPanel({
               {errors.productId && <p role="alert">{errors.productId}</p>}
             </div>
 
-            <div>
+            <div className="form-field">
               <label htmlFor="cart-quantity">Quantity</label>
 
               <input
@@ -224,13 +237,14 @@ export default function AddToCartPanel({
                 step="1"
                 value={values.quantity}
                 onChange={handleChange}
+                aria-invalid={Boolean(errors.quantity)}
                 required
               />
 
               {errors.quantity && <p role="alert">{errors.quantity}</p>}
             </div>
 
-            <div>
+            <div className="form-field form-field-wide">
               <label htmlFor="cart-note">Preparation note (optional)</label>
 
               <textarea
@@ -239,14 +253,18 @@ export default function AddToCartPanel({
                 value={values.note}
                 onChange={handleChange}
                 maxLength={200}
+                placeholder="For example: no pickles, please"
+                aria-invalid={Boolean(errors.note)}
               />
 
               {errors.note && <p role="alert">{errors.note}</p>}
             </div>
 
-            <button type="submit">
-              {submitting ? "Adding..." : "Add to My Cart"}
-            </button>
+            <div className="page-actions form-field-wide">
+              <button type="submit">
+                {submitting ? "Adding..." : "Add to my cart"}
+              </button>
+            </div>
           </fieldset>
         </form>
       )}

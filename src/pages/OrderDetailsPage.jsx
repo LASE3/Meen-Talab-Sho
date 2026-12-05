@@ -90,83 +90,137 @@ export default function OrderDetailPage() {
   const orderPath = `/orders/${encodeURIComponent(order.id)}`;
 
   return (
-    <section>
-      <h2>{order.title}</h2>
+    <section className="order-details-page">
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">YOUR GROUP ORDER</p>
+          <h2>{order.title}</h2>
+          <p className="muted">Good food, shared with your people.</p>
+        </div>
+        <span className="status-badge" data-status={order.status}>
+          {order.status}
+        </span>
+      </div>
 
-      <nav aria-label="Order pages">
-        <Link to="/orders">My Orders</Link>
-        {" | "}
+      <nav className="order-links" aria-label="Order pages">
+        <Link to="/orders">All orders</Link>
         <Link to={`${orderPath}/menu`}>Menu</Link>
-        {" | "}
         <Link to={`${orderPath}/cart`}>My Cart</Link>
-        {" | "}
-        <Link to={`${orderPath}/billing`}>Billing</Link>
-
+        <Link to={`${orderPath}/billing`}>My Bill</Link>
         {order.isOrganizer && (
-          <>
-            {" | "}
-            <Link to={`${orderPath}/summary`}>Order Summary</Link>
-          </>
+          <Link to={`${orderPath}/summary`}>Order Summary</Link>
         )}
       </nav>
 
-      <button type="button" onClick={reloadOrder}>
-        Update Order
-      </button>
+      <div className="stats-grid">
+        <div className="stat-card">
+          <span className="stat-label">People at the table</span>
+          <strong className="stat-value">{members.length}</strong>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label">Members with items</span>
+          <strong className="stat-value">{orderingMemberCount}</strong>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label">Group delivery fee</span>
+          <strong className="stat-value amount" dir="ltr">
+            {(order.deliveryFeeFils / 1000).toFixed(3)} <small>JOD</small>
+          </strong>
+        </div>
+      </div>
 
-      <LeaveOrderButton />
-      
-      {order.isOrganizer && order.status === "Open" && (
-        <p>
-          <Link to={`${orderPath}/edit`}>Edit Orders</Link>
-        </p>
-      )}
+      <div className="details-grid">
+        <section className="detail-card">
+          <p className="eyebrow">THE PLAN</p>
+          <h3>Order details</h3>
+          <dl className="detail-list">
+            <div>
+              <dt>Restaurant</dt>
+              <dd>{order.restaurantName}</dd>
+            </div>
+            <div>
+              <dt>Your role</dt>
+              <dd>{order.isOrganizer ? "Organizer" : "Participant"}</dd>
+            </div>
+            <div>
+              <dt>Pickup location</dt>
+              <dd>{order.pickupLocation}</dd>
+            </div>
+            <div>
+              <dt>Closing time</dt>
+              <dd>
+                <time dateTime={order.closesAt} dir="ltr">
+                  {new Date(order.closesAt).toLocaleString()}
+                </time>
+              </dd>
+            </div>
+            <div>
+              <dt>Expected pickup</dt>
+              <dd>
+                <time dateTime={order.expectedAt} dir="ltr">
+                  {new Date(order.expectedAt).toLocaleString()}
+                </time>
+              </dd>
+            </div>
+            <div>
+              <dt>Order note</dt>
+              <dd>{order.note || "No note."}</dd>
+            </div>
+          </dl>
+          <div className="page-actions">
+            <button
+              className="button-secondary"
+              type="button"
+              onClick={reloadOrder}
+            >
+              Refresh order
+            </button>
+            {order.isOrganizer && order.status === "Open" && (
+              <Link className="text-link" to={`${orderPath}/edit`}>
+                Edit order
+              </Link>
+            )}
+            <LeaveOrderButton />
+          </div>
+        </section>
 
-      <p>Restaurant: {order.restaurantName}</p>
-      <p>Status: {order.status}</p>
-      <p>Your role: {order.isOrganizer ? "Organizer" : "Participant"}</p>
-      <p>Puckup Location: {order.pickupLocation}</p>
+        {order.joinCode && (
+          <JoinCodeCard
+            key={order.id}
+            orderId={order.id}
+            joinCode={order.joinCode}
+          />
+        )}
+      </div>
 
-      <p>
-        Closing time:{" "}
-        <time dateTime={order.closesAt} dir="ltr">
-          {new Date(order.closesAt).toLocaleString()}
-        </time>
-      </p>
-
-      <p>
-        Espected time:{" "}
-        <time dateTime={order.expectedAt} dir="ltr">
-          {new Date(order.expectedAt).toLocaleString()}
-        </time>
-      </p>
-
-      <p>Delivery fee: {(order.deliveryFeeFils / 1000).toFixed(3)} JOD</p>
-      <p>Note: {order.note || "No note."}</p>
-
-      {order.joinCode && (
-        <JoinCodeCard
-          key={order.id}
-          orderId={order.id}
-          joinCode={order.joinCode}
-        />
-      )}
-
-      <h3>Members ({members.length})</h3>
-      <p>Member with items: {orderingMemberCount}</p>
-
-      <ul>
-        {/* Show each participant's role and cart activity. */}
-        {members.map((member) => (
-          <li key={member.userId}>
-            <strong>{member.name}</strong>
-            {" - "}
-            {member.isOrganizer ? "Organizer" : "Participant"}
-            {" - "}
-            {member.hasItems ? " Has items" : "No items yet"}
-          </li>
-        ))}
-      </ul>
+      <section className="detail-card">
+        <div className="page-heading">
+          <div>
+            <p className="eyebrow">THE GROUP</p>
+            <h3>Who's ordering?</h3>
+          </div>
+          <span className="muted">{members.length} members</span>
+        </div>
+        <ul className="member-list">
+          {/* Show each participant's role and cart activity. */}
+          {members.map((member) => (
+            <li key={member.userId}>
+              <span className="member-avatar" aria-hidden="true">
+                {member.name.slice(0, 1)}
+              </span>
+              <div>
+                <strong>{member.name}</strong>
+                <span className="muted">
+                  {member.isOrganizer ? "Organizer" : "Participant"}
+                </span>
+              </div>
+              <span className="member-activity" data-active={member.hasItems}>
+                {member.hasItems ? "Has items" : "No items yet"}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
     </section>
   );
 }

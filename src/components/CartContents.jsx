@@ -193,84 +193,134 @@ export default function CartContents({ cart }) {
   }
 
   return (
-    <section>
-      <h2>My Cart</h2>
-      <p>Order: {order.title}</p>
-      <p>Status: {cart.status}</p>
+    <section className="cart-page">
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">YOUR PICKS, YOUR WAY</p>
+          <h2>My cart</h2>
+          <p>{order.title}</p>
+        </div>
+        <span className="status-badge" data-status={cart.status}>
+          {cart.status}
+        </span>
+      </div>
 
-      <nav>
-        <Link to={orderPath}>Order Details</Link>
-        {" | "}
-        <Link to={`${orderPath}/menu`}>Menu</Link>
+      <nav className="page-actions" aria-label="Cart actions">
+        <Link className="button secondary" to={orderPath}>
+          Order details
+        </Link>
+        <Link className="button" to={`${orderPath}/menu`}>
+          Browse menu
+        </Link>
+        <button
+          className="secondary"
+          type="button"
+          onClick={handleRefresh}
+          disabled={busy}
+        >
+          Refresh cart
+        </button>
       </nav>
 
-      <button type="button" onClick={handleRefresh} disabled={busy}>
-        Update Cart
-      </button>
+      <div className="stats-grid">
+        <div className="stat-card">
+          <span className="stat-label">Items in your cart</span>
+          <strong className="stat-value">{cartQuantity}</strong>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label">Food subtotal</span>
+          <strong className="stat-value" dir="ltr">
+            {(cart.foodTotalFils / 1000).toFixed(3)} <small>JOD</small>
+          </strong>
+        </div>
+      </div>
 
-      <p>Total pieces: {cartQuantity}</p>
-
-      {!canChange && <p>This order is closed. The cart is read-only.</p>}
-
-      {notice && <p role="alert">{notice}</p>}
-
-      {cart.items.length === 0 ? (
-        <p>Your cart is empty</p>
-      ) : (
-        <table border="1">
-          <thead>
-            <tr>
-              <th scope="col">Product</th>
-              <th scope="col">Preparation Note</th>
-              <th scope="col">Quantity</th>
-              <th scope="col">Unit Price</th>
-              <th scope="col">Line Total</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {/* Use the saved cart line ID for editing and deleting. */}
-            {cart.items.map((item) => (
-              <tr key={item.id}>
-                <td>{item.name}</td>
-                <td>{item.note || "No note."}</td>
-                <td>{item.quantity}</td>
-
-                <td dir="ltr">{(item.unitPriceFils / 1000).toFixed(3)} JOD</td>
-
-                <td dir="ltr">{(item.lineTotalFils / 1000).toFixed(3)} JOD</td>
-
-                <td>
-                  <button
-                    type="button"
-                    onClick={() => startedit(item)}
-                    disabled={busy || !canChange}
-                  >
-                    Edit
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(item)}
-                    disabled={busy || !canChange}
-                  >
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      {!canChange && (
+        <p className="notice">This order is closed. The cart is read-only.</p>
       )}
 
-      <p>Food total: {(cart.foodTotalFils / 1000).toFixed(3)} JOD</p>
+      {notice && (
+        <p className="notice" role="alert">
+          {notice}
+        </p>
+      )}
+
+      {cart.items.length === 0 ? (
+        <div className="empty-state detail-card">
+          <h3>A good meal starts here.</h3>
+          <p>Your cart is empty. Browse the menu to find something you love.</p>
+          <Link className="button" to={`${orderPath}/menu`}>
+            Explore the menu
+          </Link>
+        </div>
+      ) : (
+        <div className="table-scroll detail-card">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Preparation Note</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Unit Price</th>
+                <th scope="col">Line Total</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {/* Use the saved cart line ID for editing and deleting. */}
+              {cart.items.map((item) => (
+                <tr key={item.id}>
+                  <td>{item.name}</td>
+                  <td>{item.note || "No note."}</td>
+                  <td>{item.quantity}</td>
+
+                  <td dir="ltr">
+                    {(item.unitPriceFils / 1000).toFixed(3)} JOD
+                  </td>
+
+                  <td dir="ltr">
+                    {(item.lineTotalFils / 1000).toFixed(3)} JOD
+                  </td>
+
+                  <td className="table-actions">
+                    <button
+                      className="secondary"
+                      type="button"
+                      onClick={() => startedit(item)}
+                      disabled={busy || !canChange}
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      className="danger"
+                      type="button"
+                      onClick={() => handleDelete(item)}
+                      disabled={busy || !canChange}
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <p className="muted">Delivery is shown separately in your bill.</p>
 
       {editing && canChange && (
-        <form onSubmit={handleSave} noValidate>
-          <h3>Edit: {editing.name}</h3>
-
-          <fieldset disabled={busy || Boolean(notice)}>
+        <form className="detail-card" onSubmit={handleSave} noValidate>
+          <div className="page-heading">
             <div>
+              <p className="eyebrow">THE LITTLE DETAILS</p>
+              <h3>Edit {editing.name}</h3>
+            </div>
+          </div>
+
+          <fieldset className="form-grid" disabled={busy || Boolean(notice)}>
+            <div className="form-field">
               <label htmlFor="cart-quantity">Quantity</label>
               <input
                 id="cart-quantity"
@@ -281,11 +331,12 @@ export default function CartContents({ cart }) {
                 step="1"
                 value={values.quantity}
                 onChange={handleChange}
+                aria-invalid={Boolean(errors.quantity)}
                 required
               />
               {errors.quantity && <p role="alert">{errors.quantity}</p>}
             </div>
-            <div>
+            <div className="form-field">
               <label htmlFor="cart-note">Preparation note (optional)</label>
               <textarea
                 id="cart-note"
@@ -293,14 +344,24 @@ export default function CartContents({ cart }) {
                 value={values.note}
                 onChange={handleChange}
                 maxLength={200}
+                aria-invalid={Boolean(errors.note)}
               />
               {errors.note && <p role="alert">{errors.note}</p>}
             </div>
 
-            <button type="submit">{busy ? "Saving..." : "Save Changes"}</button>
+            <div className="page-actions form-field-wide">
+              <button type="submit">
+                {busy ? "Saving..." : "Save changes"}
+              </button>
+            </div>
           </fieldset>
 
-          <button type="button" onClick={cancelEdit} disabled={busy}>
+          <button
+            className="secondary"
+            type="button"
+            onClick={cancelEdit}
+            disabled={busy}
+          >
             Cancel
           </button>
         </form>

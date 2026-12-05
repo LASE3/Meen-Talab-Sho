@@ -104,7 +104,7 @@ export default function ConfirmOrderPanel({ summary }) {
 
   if (summary.isFinal) {
     return (
-      <p>
+      <p className="notice">
         The bill is final. Confirmation records an order sent to the restaurant
         outside this app.
       </p>
@@ -112,27 +112,28 @@ export default function ConfirmOrderPanel({ summary }) {
   }
 
   if (summary.status !== "Locked") {
-    return <p>Lock this order before confirmation.</p>;
+    return <p className="notice">Lock this order before confirmation.</p>;
   }
 
   return (
-    <section>
+    <section className="detail-card confirmation-panel">
+      <p className="eyebrow">READY TO PLACE THE ORDER?</p>
       <h3>Confirm Order</h3>
 
-      <p>
+      <p className="notice">
         After sending the order to the restaurant outside this app, confirm it
         here to freeze the bill. This app does not send orders to restaurants.
       </p>
 
       {!hasItems && (
-        <p>
+        <p className="notice">
           This order is empty. Reopen it with a new deadline so participants can
           add items, then lock it again.
         </p>
       )}
 
       {problem && (
-        <div role="alert">
+        <div className="notice" role="alert">
           <p>
             {problem === "PRODUCT_UNAVAILABLE"
               ? "One or more products are no longer available."
@@ -156,6 +157,7 @@ export default function ConfirmOrderPanel({ summary }) {
       )}
 
       <button
+        className="button-primary"
         type="button"
         onClick={handleConfirm}
         disabled={busy || !hasItems}

@@ -16,7 +16,6 @@ import {
   orderMessages,
 } from "../utils/orderFormValidation.js";
 
-
 const fields = [
   { name: "title", label: "Title", type: "text" },
   { name: "closesAt", label: "Closing time", type: "datetime-local" },
@@ -27,7 +26,9 @@ const fields = [
   },
   { name: "pickupLocation", label: "Pickup location", type: "text" },
   {
-    name: "deliveryFee", label: "Delivery fee (JOD)", type: "number"
+    name: "deliveryFee",
+    label: "Delivery fee (JOD)",
+    type: "number",
   },
 ];
 
@@ -38,11 +39,7 @@ export default function NewOrderPage() {
   const token = sessionStorage.getItem("meen-talab-sho.token");
   const initialRestaurantId = searchParams.get("restaurantId") ?? "";
 
-  const formKey = JSON.stringify([
-    user?.id,
-    token,
-    initialRestaurantId,
-  ]);
+  const formKey = JSON.stringify([user?.id, token, initialRestaurantId]);
 
   return (
     <NewOrderForm
@@ -71,7 +68,6 @@ function NewOrderForm({ initialRestaurantId, token }) {
   const savingRef = useRef(false);
 
   const key = JSON.stringify([token, attempt]);
-
 
   // Track whether this form is still open.
   useEffect(() => {
@@ -172,10 +168,7 @@ function NewOrderForm({ initialRestaurantId, token }) {
     dispatch({ type: "SET_SUBMITTING", value: true });
 
     try {
-      const items = await getRestaurantMenu(
-        payload.restaurantId,
-        requestToken,
-      );
+      const items = await getRestaurantMenu(payload.restaurantId, requestToken);
 
       if (!isCurrentRequest()) return;
 
@@ -203,7 +196,6 @@ function NewOrderForm({ initialRestaurantId, token }) {
         invalidateSession(requestToken);
         return;
       }
-
 
       const fieldErrors = getOrderFieldErrors(error);
 
@@ -248,15 +240,25 @@ function NewOrderForm({ initialRestaurantId, token }) {
   const selectedId = restaurants.some(
     (restaurant) => restaurant.id === state.values.restaurantId,
   )
-    ? state.values.restaurantId : "";
+    ? state.values.restaurantId
+    : "";
 
   return (
-    <section>
-      <h2>New Group Order</h2>
-
-      <Link to="/restaurants">Back to Restaurants</Link>
+    <section className="page-panel form-page">
+      <div className="page-heading page-heading-with-back">
+        <span className="eyebrow">BRING EVERYONE TOGETHER</span>
+        <h2>New Group Order</h2>
+        <Link
+          className="button button-primary page-back-button"
+          to="/restaurants"
+        >
+          Back to Restaurants
+        </Link>
+        <p>Choose a restaurant, set the details, and invite your people.</p>
+      </div>
 
       <button
+        className="page-refresh-button"
         type="button"
         onClick={reloadRestaurants}
         disabled={state.submitting}
@@ -267,9 +269,9 @@ function NewOrderForm({ initialRestaurantId, token }) {
       {restaurants.length === 0 ? (
         <p>No restaurants yet.</p>
       ) : (
-        <form onSubmit={handleSubmit} noValidate>
-          <fieldset disabled={state.submitting}>
-            <div>
+        <form className="structured-form" onSubmit={handleSubmit} noValidate>
+          <fieldset className="form-grid" disabled={state.submitting}>
+            <div className="form-field">
               <label htmlFor="order-restaurant">Restaurant</label>
 
               <select
@@ -301,10 +303,8 @@ function NewOrderForm({ initialRestaurantId, token }) {
 
             {/* Show the text, date, and fee fields. */}
             {fields.map((field) => (
-              <div key={field.name}>
-                <label htmlFor={`order-${field.name}`}>
-                  {field.label}
-                </label>
+              <div className="form-field" key={field.name}>
+                <label htmlFor={`order-${field.name}`}>{field.label}</label>
 
                 <input
                   id={`order-${field.name}`}
@@ -324,7 +324,7 @@ function NewOrderForm({ initialRestaurantId, token }) {
               </div>
             ))}
 
-            <div>
+            <div className="form-field full-width">
               <label htmlFor="order-note">Note (optional)</label>
 
               <textarea
@@ -334,26 +334,27 @@ function NewOrderForm({ initialRestaurantId, token }) {
                 onChange={handleChange}
               />
 
-              {state.errors.note && (
-                <p role="alert">{state.errors.note}</p>
-              )}
+              {state.errors.note && <p role="alert">{state.errors.note}</p>}
             </div>
 
             {state.errors.form && (
-              <p role="alert">{state.errors.form}</p>
+              <p className="full-width" role="alert">
+                {state.errors.form}
+              </p>
             )}
 
-            <button type="submit">
-              {state.submitting ? "Creating..." : "Create Order"}
-            </button>
+            <div className="form-actions full-width">
+              <button className="button-primary" type="submit">
+                {state.submitting ? "Creating..." : "Create Order"}
+              </button>
 
-            <button type="button" onClick={handleReset}>
-              Reset
-            </button>
+              <button type="button" onClick={handleReset}>
+                Reset
+              </button>
+            </div>
           </fieldset>
         </form>
       )}
     </section>
   );
-
 }

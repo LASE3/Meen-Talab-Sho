@@ -261,18 +261,55 @@ export default function AdminRestaurantsPage() {
   }
 
   return (
-    <section>
-      <h2>Restaurant Management</h2>
+    <section className="page-panel admin-page">
+      <div className="page-heading">
+        <div>
+          <span className="eyebrow">CATALOG WORKSPACE</span>
+          <h2>Restaurant Management</h2>
+          <p>Keep restaurant details and availability up to date.</p>
+        </div>
+      </div>
 
-      <button type="button" onClick={reloadRestaurants} disabled={isSaving}>
-        Update List
-      </button>
-      <form onSubmit={handleSaveRestaurant} noValidate>
+      <div className="toolbar">
+        <button type="button" onClick={reloadRestaurants} disabled={isSaving}>
+          Update List
+        </button>
+      </div>
+      {result.restaurants.length > 0 && (
+        <section
+          className="detail-card menu-access-card"
+          aria-labelledby="restaurant-menus-heading"
+        >
+          <h3 id="restaurant-menus-heading">Restaurant menus</h3>
+          <p className="muted">
+            Choose a restaurant to add or edit its menu items.
+          </p>
+          <ul className="menu-access-list">
+            {result.restaurants.map((restaurant) => (
+              <li key={restaurant.id}>
+                <strong dir="auto">{restaurant.name}</strong>
+                <Link
+                  className="button button-primary"
+                  to={`/admin/restaurants/${encodeURIComponent(restaurant.id)}/menu`}
+                  aria-label={`Add or edit menu for ${restaurant.name}`}
+                >
+                  Add menu items
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <form
+        className="structured-form"
+        onSubmit={handleSaveRestaurant}
+        noValidate
+      >
         <h3>{editingId !== null ? "Edit Restaurant" : "Add Restaurant"}</h3>
-        <fieldset disabled={isSaving}>
+        <fieldset className="form-grid" disabled={isSaving}>
           {/* Show the name and category fields. */}
           {["name", "category"].map((field) => (
-            <div key={field}>
+            <div className="form-field" key={field}>
               <label htmlFor={`restaurant-${field}`}>
                 {field === "name" ? "Name :" : "Category :"}
               </label>
@@ -289,7 +326,7 @@ export default function AdminRestaurantsPage() {
             </div>
           ))}
 
-          <div>
+          <div className="form-field full-width">
             <label htmlFor="restaurant-description">Description</label>
 
             <textarea
@@ -303,8 +340,8 @@ export default function AdminRestaurantsPage() {
           </div>
 
           {editingId !== null && (
-            <div>
-              <label htmlFor="restaurant-open">
+            <div className="form-field full-width">
+              <label className="checkbox-field" htmlFor="restaurant-open">
                 <input
                   id="restaurant-open"
                   name="isOpen"
@@ -317,72 +354,79 @@ export default function AdminRestaurantsPage() {
             </div>
           )}
 
-          {errors.form && <p role="alert">{errors.form}</p>}
-
-          <button type="submit">
-            {isSaving
-              ? "Saving.."
-              : editingId !== null
-                ? "Save Changes"
-                : "Add Restaurant"}
-          </button>
-          {editingId !== null && (
-            <button
-              type="button"
-              onClick={resetRestaurantForm}
-              disabled={isSaving}
-            >
-              Cancel
-            </button>
+          {errors.form && (
+            <p className="full-width" role="alert">
+              {errors.form}
+            </p>
           )}
+
+          <div className="form-actions full-width">
+            <button className="button-primary" type="submit">
+              {isSaving
+                ? "Saving.."
+                : editingId !== null
+                  ? "Save Changes"
+                  : "Add Restaurant"}
+            </button>
+            {editingId !== null && (
+              <button
+                type="button"
+                onClick={resetRestaurantForm}
+                disabled={isSaving}
+              >
+                Cancel
+              </button>
+            )}
+          </div>
         </fieldset>
       </form>
-      <br />
-      <br />
 
       {result.restaurants.length === 0 ? (
         <p>No restaurant yet..</p>
       ) : (
-        <table border="1">
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Category</th>
-              <th scope="col">Description</th>
-              <th scope="col">Status</th>
-              <th scope="col">Items</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {/* Show one row for each restaurant. */}
-            {result.restaurants.map((restaurant) => (
-              <tr key={restaurant.id}>
-                <td>{restaurant.name}</td>
-                <td>{restaurant.category}</td>
-                <td>{restaurant.description || "—"}</td>
-                <td>{restaurant.isOpen ? "Open" : "Closed"}</td>
-                <td>
-                  <Link
-                    to={`/admin/restaurants/${encodeURIComponent(restaurant.id)}/menu`}
-                  >
-                    Restaurant Management
-                  </Link>
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    onClick={() => handleEditRestaurant(restaurant)}
-                    disabled={isSaving}
-                  >
-                    Edit
-                  </button>
-                </td>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Category</th>
+                <th scope="col">Description</th>
+                <th scope="col">Status</th>
+                <th scope="col">Menu</th>
+                <th scope="col">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+
+            <tbody>
+              {/* Show one row for each restaurant. */}
+              {result.restaurants.map((restaurant) => (
+                <tr key={restaurant.id}>
+                  <td>{restaurant.name}</td>
+                  <td>{restaurant.category}</td>
+                  <td>{restaurant.description || "—"}</td>
+                  <td>{restaurant.isOpen ? "Open" : "Closed"}</td>
+                  <td>
+                    <Link
+                      className="button button-secondary"
+                      to={`/admin/restaurants/${encodeURIComponent(restaurant.id)}/menu`}
+                    >
+                      Manage menu
+                    </Link>
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      onClick={() => handleEditRestaurant(restaurant)}
+                      disabled={isSaving}
+                    >
+                      Edit
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import useAuth from "../hooks/useAuth.js";
 import { getOrdersKey, loadMyOrders } from "../store/appDataThunks.js";
+import Icon from "../components/Icon.jsx";
 
 const statuses = [
   "Open",
@@ -93,7 +94,11 @@ export default function MyOrderPage() {
   // Show loading, error , empty results, or the current orders.
   function renderOrders() {
     if (loading) {
-      return <p role="status">Orders are loading...</p>;
+      return (
+        <p className="loading-state" role="status">
+          Getting your orders ready...
+        </p>
+      );
     }
 
     if (result.error?.status === 403) {
@@ -114,80 +119,183 @@ export default function MyOrderPage() {
 
     if (result.data.length === 0) {
       return (
-        <p>
-          {roleFilter !== "all" || statesFilter !== ""
-            ? "No orders match these filters."
-            : "You have no orders yet."}
-        </p>
+        <div className="empty-state">
+          <Icon name="bag" size={36} />
+          <h3>
+            {roleFilter !== "all" || statesFilter !== ""
+              ? "No orders in this view"
+              : "Your next shared meal starts here"}
+          </h3>
+          <p>
+            {roleFilter !== "all" || statesFilter !== ""
+              ? "Try another role or status to find your group."
+              : "Create an order for your people, or join a group with its invite code."}
+          </p>
+          <Link className="button button-primary" to="/orders/new">
+            Create an order <Icon name="plus" size={17} />
+          </Link>
+        </div>
       );
     }
     return (
-      <ul>
+      <ul className="orders-grid">
         {/* Keep each order separate using its own ID. */}
         {result.data.map((order) => (
-          <li key={order.id}>
-            <h3>{order.title}</h3>
-            <p>Restaurant: {order.restaurantName}</p>
-            <p>Status: {order.status}</p>
-
-            <p>
-              Closing time:{" "}
-              <time dateTime={order.closesAt} dir="ltr">
-                {new Date(order.closesAt).toLocaleString()}
-              </time>
+          <li key={order.id} className="order-card">
+            <div className="card-top">
+              <span className="card-icon">
+                <Icon name="bag" size={22} />
+              </span>
+              <span className="status-badge" data-status={order.status}>
+                {order.status}
+              </span>
+            </div>
+            <h3 dir="auto">{order.title}</h3>
+            <p className="restaurant-name">
+              <Icon name="restaurant" size={14} />
+              <span dir="auto">{order.restaurantName}</span>
             </p>
-
-            <p>Your role: {order.isOrganizer ? "Organizer" : "Participany"}</p>
-
-            <p>Members: {order.memberCount}</p>
-            <p>Members with items: {order.orderingMemberCount}</p>
-
-            <Link to={`/orders/${encodeURIComponent(order.id)}`}>
-              View Details
-            </Link>
+            <div className="card-meta">
+              <div>
+                <small>GROUP MEMBERS</small>
+                <strong>
+                  {order.memberCount} people · {order.orderingMemberCount}{" "}
+                  ordering
+                </strong>
+              </div>
+              <div>
+                <small>ORDERS CLOSE</small>
+                <strong>
+                  <time dateTime={order.closesAt} dir="ltr">
+                    {new Date(order.closesAt).toLocaleString(undefined, {
+                      month: "short",
+                      day: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </time>
+                </strong>
+              </div>
+            </div>
+            <div className="card-footer">
+              <span className="role-label">
+                {order.isOrganizer ? "Organizer" : "Participant"}
+              </span>
+              <Link
+                className="card-link"
+                to={`/orders/${encodeURIComponent(order.id)}`}
+              >
+                View order <Icon name="arrow" size={16} />
+              </Link>
+            </div>
           </li>
         ))}
       </ul>
     );
   }
 
+  const visibleOrders =
+    !loading && result.status === "ready" ? result.data : [];
+  const showCounts = !loading && result.status === "ready";
+
   return (
-    <section>
-      <h2>My Orders</h2>
-
-      <div>
-        <label htmlFor="orders-role">My roles</label>
-
-        <select id="orders-role" value={roleFilter} onChange={handleRoleChange}>
-          <option value="all">All My Orders</option>
-          <option value="organizer">I Organizer</option>
-          <option value="member">I Participate in</option>
-        </select>
+    <section className="orders-page">
+      <div className="heading-row">
+        <div className="page-heading">
+          <span className="eyebrow">A SEAT FOR EVERYONE</span>
+          <h2>My orders</h2>
+          <p>All your group meals, nicely brought together.</p>
+        </div>
+        <div className="page-actions">
+          <Link className="button button-secondary" to="/orders/join">
+            <Icon name="join" size={17} />
+            Join an order
+          </Link>
+          <Link className="button button-primary" to="/orders/new">
+            <Icon name="plus" size={17} />
+            Create order
+          </Link>
+        </div>
       </div>
-
-      <div>
-        <label htmlFor="orders-status">Status</label>
-
-        <select
-          id="orders-status"
-          value={statesFilter}
-          onChange={handleStatusChange}
-        >
-          <option value="">All statuses</option>
-
-          {/* Use the exact status names accepted by the API. */}
-          {statuses.map((status) => (
-            <option key={status} value={status}>
-              {status}
-            </option>
-          ))}
-        </select>
+      <div className="welcome-banner">
+        <div>
+          <span className="eyebrow">HELLO, {user?.name}</span>
+          <h3>Good food tastes better together.</h3>
+          <p>
+            Pick a restaurant, invite your people, and let everyone choose their
+            favorites.
+          </p>
+          <Link className="card-link" to="/restaurants">
+            Find your next meal <Icon name="arrow" size={17} />
+          </Link>
+        </div>
+        <div className="banner-art" aria-hidden="true">
+          <Icon name="restaurant" size={56} />
+        </div>
       </div>
-
-      <button type="button" onClick={reloadOrders} disabled={loading}>
-        Update Orders!
-      </button>
-
+      <div className="stats-grid" aria-label="Orders in the current view">
+        <div className="stat-card">
+          <span className="stat-label">Orders in this view</span>
+          <strong className="stat-value">
+            {showCounts ? visibleOrders.length : "—"}
+          </strong>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label">Accepting orders</span>
+          <strong className="stat-value">
+            {showCounts
+              ? visibleOrders.filter((order) => order.status === "Open").length
+              : "—"}
+          </strong>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label">Organized by you</span>
+          <strong className="stat-value">
+            {showCounts
+              ? visibleOrders.filter((order) => order.isOrganizer).length
+              : "—"}
+          </strong>
+        </div>
+      </div>
+      <div className="section-label">
+        <h3>Your group orders</h3>
+        {showCounts && (
+          <span className="count-pill">{visibleOrders.length}</span>
+        )}
+      </div>
+      <div className="filter-bar">
+        <div className="form-field">
+          <label htmlFor="orders-role">Your role</label>
+          <select
+            id="orders-role"
+            value={roleFilter}
+            onChange={handleRoleChange}
+          >
+            <option value="all">All my orders</option>
+            <option value="organizer">I'm organizing</option>
+            <option value="member">I'm participating</option>
+          </select>
+        </div>
+        <div className="form-field">
+          <label htmlFor="orders-status">Order status</label>
+          <select
+            id="orders-status"
+            value={statesFilter}
+            onChange={handleStatusChange}
+          >
+            <option value="">All statuses</option>
+            {statuses.map((status) => (
+              <option key={status} value={status}>
+                {status}
+              </option>
+            ))}
+          </select>
+        </div>
+        <button type="button" onClick={reloadOrders} disabled={loading}>
+          <Icon name="refresh" size={16} />
+          Refresh
+        </button>
+      </div>
       {renderOrders()}
     </section>
   );

@@ -116,39 +116,50 @@ function JoinOrderForm({ token }) {
   }
 
   return (
-    <section>
-      <h2> Join an Order</h2>
+    <section className="page-panel form-page join-page">
+      <div className="page-heading page-heading-with-back">
+        <span className="eyebrow">YOUR SEAT IS WAITING</span>
+        <h2>Join an Order</h2>
+        <Link className="button button-primary page-back-button" to="/orders">
+          Back to My Orders
+        </Link>
+        <p>Have an invite? Enter the six-character code to join your group.</p>
+      </div>
 
-      <Link to="/orders">Back to My Orders</Link>
+      <form className="structured-form" onSubmit={handleSubmit} noValidate>
+        <fieldset className="form-grid" disabled={isJoining}>
+          <div className="form-field full-width">
+            <label htmlFor="join-code">Join code</label>
 
-      <form onSubmit={handleSubmit} noValidate>
-        <fieldset disabled={isJoining}>
-          <label htmlFor="join-code">Join Code: </label>
+            <input
+              id="join-code"
+              ref={codeRef}
+              name="joinCode"
+              type="text"
+              className="join-code-input"
+              placeholder="e.g. TEAM01"
+              value={joinCode}
+              onChange={handleChange}
+              autoComplete="off"
+              spellCheck={false}
+              dir="ltr"
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? "join-error" : undefined}
+              required
+            />
 
-          <input
-            id="join-code"
-            ref={codeRef}
-            name="joinCode"
-            type="text"
-            value={joinCode}
-            onChange={handleChange}
-            autoComplete="off"
-            spellCheck={false}
-            dir="ltr"
-            aria-invalid={Boolean(error)}
-            aria-describedby={error ? "join-error" : undefined}
-            required
-          />
+            {error && (
+              <p id="join-error" role="alert">
+                {error}
+              </p>
+            )}
+          </div>
 
-          {error && (
-            <p id="join-error" role="alert">
-              {error}
-            </p>
-          )}
-
-          <button type="submit">
-            {isJoining ? "Joining..." : "Join Order"}
-          </button>
+          <div className="form-actions full-width">
+            <button className="button-primary" type="submit">
+              {isJoining ? "Joining..." : "Join Order"}
+            </button>
+          </div>
         </fieldset>
       </form>
     </section>

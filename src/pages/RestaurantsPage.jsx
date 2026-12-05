@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import useAuth from "../hooks/useAuth.js";
 import { getRestaurants } from "../services/restaurantsService.js";
+import Icon from "../components/Icon.jsx";
 
 // Show restaurants and search by name or category.
 export default function RestaurantsPage() {
@@ -98,55 +99,103 @@ export default function RestaurantsPage() {
       .includes(searchTerm),
   );
   return (
-    <section>
-      <h2>Restaurants</h2>
-
-      <div>
-        <label htmlFor="restaurant-search">Search By name or category</label>
-
-        <input
-          id="restaurant-search"
-          type="search"
-          value={query}
-          onChange={handleSearchChange}
-        />
+    <section className="restaurants-page">
+      <div className="heading-row">
+        <div className="page-heading">
+          <span className="eyebrow">SOMETHING FOR EVERY CRAVING</span>
+          <h2>Find your next favorite</h2>
+          <p>Explore the menus. Choose a spot. Make it a shared meal.</p>
+        </div>
+        <span className="status-badge" data-status="Open">
+          {result.restaurants.filter((restaurant) => restaurant.isOpen).length}{" "}
+          open restaurants
+        </span>
+      </div>
+      <div className="filter-bar">
+        <div className="form-field">
+          <label htmlFor="restaurant-search">Find a restaurant</label>
+          <div className="search-field">
+            <Icon name="search" size={18} />
+            <input
+              id="restaurant-search"
+              type="search"
+              value={query}
+              onChange={handleSearchChange}
+              placeholder="Search by name or cuisine..."
+            />
+          </div>
+        </div>
+        <button type="button" onClick={reloadRestaurants}>
+          <Icon name="refresh" size={16} />
+          Refresh list
+        </button>
+      </div>
+      <div className="section-label">
+        <h3>Restaurants</h3>
+        <span className="count-pill">{visibleRestaurants.length}</span>
       </div>
 
-      <button type="button" onClick={reloadRestaurants}>
-        Update List
-      </button>
-
       {result.restaurants.length === 0 ? (
-        <p>No restaurants yet.</p>
+        <p className="empty-state">No restaurants yet. Check back soon.</p>
       ) : visibleRestaurants.length === 0 ? (
-        <p>No restaurants match your search,</p>
+        <p className="empty-state">
+          No restaurants match your search. Try another name or cuisine.
+        </p>
       ) : (
-        <ul>
+        <ul className="restaurant-grid">
           {/* Show each restaurants and its available acrions. */}
-          {visibleRestaurants.map((restaurant) => (
-            <li key={restaurant.id}>
-              <h3>{restaurant.name}</h3>
-              <p>Category: {restaurant.category}</p>
-              <p>{restaurant.description || "--"}</p>
-              <p>Status: {restaurant.isOpen ? "Open" : "Closed"}</p>
-
-              <Link
-                to={`/restaurants/${encodeURIComponent(restaurant.id)}/menu`}
+          {visibleRestaurants.map((restaurant, index) => (
+            <li key={restaurant.id} className="restaurant-card">
+              <div
+                className="restaurant-art"
+                data-tone={index % 3}
+                aria-hidden="true"
               >
-                View Menu
-              </Link>
-
-              {restaurant.isOpen ? (
-                <Link
-                  to={`/orders/new?restaurantId=${encodeURIComponent(restaurant.id)}`}
+                <span>
+                  <Icon
+                    name={index % 3 === 2 ? "leaf" : "restaurant"}
+                    size={35}
+                  />
+                </span>
+                <span
+                  className="status-badge"
+                  data-status={restaurant.isOpen ? "Open" : "Closed"}
                 >
-                  New Order
-                </Link>
-              ) : (
-                <button type="button" disabled>
-                  New Order
-                </button>
-              )}
+                  {restaurant.isOpen ? "Open" : "Closed"}
+                </span>
+              </div>
+              <div className="restaurant-body">
+                <span className="category-label" dir="auto">
+                  {restaurant.category}
+                </span>
+                <h3 dir="auto">{restaurant.name}</h3>
+                <p dir="auto">
+                  {restaurant.description || "A new place to share a meal."}
+                </p>
+                <span className="sr-only">
+                  {restaurant.isOpen ? "Open" : "Closed"}
+                </span>
+                <div className="card-footer">
+                  <Link
+                    className="card-link"
+                    to={`/restaurants/${encodeURIComponent(restaurant.id)}/menu`}
+                  >
+                    View menu <Icon name="arrow" size={16} />
+                  </Link>
+                  {restaurant.isOpen ? (
+                    <Link
+                      className="button button-secondary"
+                      to={`/orders/new?restaurantId=${encodeURIComponent(restaurant.id)}`}
+                    >
+                      Start order <Icon name="plus" size={14} />
+                    </Link>
+                  ) : (
+                    <button type="button" disabled>
+                      Closed for now
+                    </button>
+                  )}
+                </div>
+              </div>
             </li>
           ))}
         </ul>

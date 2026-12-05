@@ -112,7 +112,7 @@ function OrderLoader({ orderId, token }) {
             : "Ordering time has ended."}
         </p>
       )}
-      
+
       <OrderStatusActions order={result.data} reloadOrder={reloadOrder} />
 
       <LockOrderButton order={result.data} reloadOrder={reloadOrder} />

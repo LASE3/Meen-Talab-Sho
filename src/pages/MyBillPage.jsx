@@ -1,4 +1,4 @@
-import React, { act, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import useAuth from "../hooks/useAuth.js";
 import { getMyBill } from "../services/ordersService.js";
@@ -98,85 +98,125 @@ export default function MyBillpage() {
   const orderPath = `/orders/${encodeURIComponent(order.id)}`;
 
   return (
-    <section>
-      <h2>My Bill: {order.title}</h2>
-      <p>Member: {bill.name}</p>
-      <p>Status: {bill.status}</p>
+    <section className="billing-page">
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">YOUR SHARE, MADE SIMPLE</p>
+          <h2>My Bill</h2>
+          <p className="muted">
+            {order.title} · {bill.name}
+          </p>
+        </div>
+        <span className="status-badge" data-status={bill.status}>
+          {bill.status}
+        </span>
+      </div>
 
-      <nav>
+      <nav className="order-links" aria-label="Order pages">
         <Link to={orderPath}>Order Details</Link>
-        {" | "}
         <Link to={`${orderPath}/cart`}>My Cart</Link>
       </nav>
 
-      <button type="button" onClick={reloadOrder}>
-        Update Bill
-      </button>
-
-      <p>
+      <p className="notice">
         {bill.isFinal
-          ? "Final bill. These amounts are fixed."
+          ? "Your bill is final. These amounts are fixed."
           : "Estimated bill. Amounts may change until confirmation."}
       </p>
 
-      <p>
-        Delivery is shared only between members with items, including the
-        organizer. Any extra fils go to the earliest joiners; ties use member
-        ID.
-      </p>
+      <div className="details-grid billing-grid">
+        <section className="detail-card">
+          <div className="page-heading">
+            <h3>Your items</h3>
+            <button
+              className="button-secondary"
+              type="button"
+              onClick={reloadOrder}
+            >
+              Refresh bill
+            </button>
+          </div>
+          {bill.items.length === 0 ? (
+            <p className="empty-state">
+              Your cart is empty. Your total and delivery share are zero.
+            </p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Product</th>
+                    <th scope="col">Preparation note</th>
+                    <th scope="col">Quantity</th>
+                    <th scope="col">Unit price</th>
+                    <th scope="col">Line total</th>
+                  </tr>
+                </thead>
 
-      {bill.items.length === 0 ? (
-        <p>Your cart is empty. Your total and delivery share are zero.</p>
-      ) : (
-        <table border="1">
-          <thead>
-            <tr>
-              <th scope="col">Product</th>
-              <th scope="col">Preparation note</th>
-              <th scope="col">Quantity</th>
-              <th scope="col">Unit price</th>
-              <th scope="col">Line total</th>
-            </tr>
-          </thead>
+                <tbody>
+                  {/* Show only the saved lines in this user's bill. */}
+                  {bill.items.map((item) => (
+                    <tr key={item.id}>
+                      <td>{item.name}</td>
+                      <td>{item.note || "No note."}</td>
+                      <td>{item.quantity}</td>
+                      <td dir="ltr">{formatMoney(item.unitPriceFils)}</td>
+                      <td dir="ltr">{formatMoney(item.lineTotalFils)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="muted bill-explanation">
+            Delivery is shared only between members with items, including the
+            organizer. Any extra fils go to the earliest joiners; ties use
+            member ID.
+          </p>
+        </section>
 
-          <tbody>
-            {/* Show only the saved lines in this user's bill. */}
-            {bill.items.map((item) => (
-              <tr key={item.id}>
-                <td>{item.name}</td>
-                <td>{item.note || "No note."}</td>
-                <td>{item.quantity}</td>
-                <td dir="ltr">{formatMoney(item.unitPriceFils)}</td>
-                <td dir="ltr">{formatMoney(item.lineTotalFils)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+        <aside className="bill-card">
+          <p className="eyebrow">
+            {bill.isFinal ? "FINAL BILL" : "ESTIMATED BILL"}
+          </p>
+          <h3>Your total</h3>
+          <p className="bill-total amount" dir="ltr">
+            {formatMoney(bill.totalFils)}
+          </p>
+          <dl className="detail-list">
+            <div>
+              <dt>Food subtotal</dt>
+              <dd className="amount" dir="ltr">
+                {formatMoney(bill.foodTotalFils)}
+              </dd>
+            </div>
+            <div>
+              <dt>Delivery share</dt>
+              <dd className="amount" dir="ltr">
+                {formatMoney(bill.deliveryShareFils)}
+              </dd>
+            </div>
+          </dl>
 
-      <p>Food total: {formatMoney(bill.foodTotalFils)}</p>
-      <p>Your delivery share: {formatMoney(bill.deliveryShareFils)}</p>
-      <p>Your total: {formatMoney(bill.totalFils)}</p>
+          <p className="payment-state" data-paid={bill.paid}>
+            {bill.totalFils === 0
+              ? "No amount due."
+              : bill.paid
+                ? "Recorded as paid."
+                : "No payment recorded yet."}
+          </p>
 
-      <p>
-        Payment record:{" "}
-        {bill.totalFils === 0
-          ? "No amount due."
-          : bill.paid
-            ? "Recorded as paid."
-            : "No payment recorded yet."}
-      </p>
+          <p className="muted">Payment status is recorded by the organizer.</p>
 
-      <p>Payment status is recorded by the organizer.</p>
-
-      {bill.paid && bill.paidAt && (
-        <p>
-          Recorded payment time:{" "}
-          <time dateTime={bill.paidAt}>
-            {new Date(bill.paidAt).toLocaleString()}
-          </time>
-        </p>
-      )}
+          {bill.paid && bill.paidAt && (
+            <p className="muted">
+              Recorded payment time:{" "}
+              <time dateTime={bill.paidAt}>
+                {new Date(bill.paidAt).toLocaleString()}
+              </time>
+            </p>
+          )}
+        </aside>
+      </div>
     </section>
   );
 }

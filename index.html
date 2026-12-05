@@ -1,1 +1,29 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مين طالب شو؟ | Student Starter</title></head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#19634f" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Apply the saved theme before the page is painted.
+      (() => {
+        let theme;
+        try { theme = localStorage.getItem("meen-talab-sho.theme"); } catch {}
+        if (theme !== "light" && theme !== "dark") {
+          theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "dark" ? "#111b18" : "#19634f");
+      })();
+    </script>
+    <meta name="description" content="خطّط لوجبتك مع المجموعة، شارك رمز الطلب وتابع سلتك وفاتورتك بسهولة." />
+    <title>مين طالب شو؟ | Good food, together</title>
+  </head>
+  <body>
+    <div id="root"><p role="status" lang="ar" dir="rtl" style="font-family: sans-serif; padding: 40px; color: #19634f">جارٍ فتح مين طالب شو؟…</p></div>
+    <noscript lang="ar" dir="rtl">يرجى تفعيل JavaScript لفتح التطبيق.</noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -140,40 +140,49 @@ export default function ReopenOrderForm({ order, reloadOrder }) {
 
   if (!canReopen) return null;
   return (
-    <form onSubmit={handleSubmit} noValidate>
-      <h3>Reopen Order</h3>
-      <fieldset disabled={busy}>
-        <div>
-          <label htmlFor="reopen-closesAt">New closing time</label>
-          <input
-            id="reopen-closesAt"
-            name="closesAt"
-            type="datetime-local"
-            value={values.closesAt}
-            onChange={handleChange}
-            required
-          />
+    <details className="reopen-panel">
+      <summary>Reopen this order</summary>
+      <form onSubmit={handleSubmit} noValidate>
+        <p className="muted">
+          Set new times to let your group add or update items again.
+        </p>
+        <fieldset className="form-grid" disabled={busy}>
+          <div className="form-field">
+            <label htmlFor="reopen-closesAt">New closing time</label>
+            <input
+              id="reopen-closesAt"
+              name="closesAt"
+              type="datetime-local"
+              value={values.closesAt}
+              onChange={handleChange}
+              required
+            />
 
-          {errors.closesAt && <p role="alert">{errors.closesAt}</p>}
-        </div>
+            {errors.closesAt && <p role="alert">{errors.closesAt}</p>}
+          </div>
 
-        <div>
-          <label htmlFor="reopen-expectedAt">Expected pickup time</label>
+          <div className="form-field">
+            <label htmlFor="reopen-expectedAt">Expected pickup time</label>
 
-          <input
-            id="reopen-expectedAt"
-            name="expectedAt"
-            type="datetime-local"
-            value={values.expectedAt}
-            onChange={handleChange}
-            required
-          />
+            <input
+              id="reopen-expectedAt"
+              name="expectedAt"
+              type="datetime-local"
+              value={values.expectedAt}
+              onChange={handleChange}
+              required
+            />
 
-          {errors.expectedAt && <p role="alert">{errors.expectedAt}</p>}
-        </div>
+            {errors.expectedAt && <p role="alert">{errors.expectedAt}</p>}
+          </div>
 
-        <button type="submit">{busy ? "Reopeing" : "Reopen Order"}</button>
-      </fieldset>
-    </form>
+          <div className="form-actions">
+            <button className="button-primary" type="submit">
+              {busy ? "Reopening..." : "Reopen Order"}
+            </button>
+          </div>
+        </fieldset>
+      </form>
+    </details>
   );
 }

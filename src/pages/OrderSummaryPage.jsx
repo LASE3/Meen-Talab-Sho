@@ -91,68 +91,113 @@ export default function OrderSummaryPage() {
   const summary = result.summary;
 
   return (
-    <section>
-      <h2>Order Summary: {order.title}</h2>
+    <section className="order-summary-page">
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">THE WHOLE TABLE</p>
+          <h2>Order Summary</h2>
+          <p className="muted">{order.title}</p>
+        </div>
+        <span className="status-badge" data-status={summary.status}>
+          {summary.status}
+        </span>
+      </div>
 
-      <Link to={`/orders/${encodeURIComponent(order.id)}`}>
-        Back to Order Details
-      </Link>
-
-      <button type="button" onClick={reloadOrder}>
-        Update Summary
-      </button>
-
-      <p>Status: {summary.status}</p>
+      <div className="page-actions">
+        <Link
+          className="text-link"
+          to={`/orders/${encodeURIComponent(order.id)}`}
+        >
+          Back to order details
+        </Link>
+        <button
+          className="button-secondary"
+          type="button"
+          onClick={reloadOrder}
+        >
+          Refresh summary
+        </button>
+      </div>
 
       {summary.status === "Cancelled" ? (
-        <p>This order is cancelled. No payment is due.</p>
+        <p className="notice">This order is cancelled. No payment is due.</p>
       ) : (
-        <p>
+        <p className="notice">
           {summary.isFinal
             ? "Final amounts."
             : "Estimated amounts until confirmation."}
         </p>
       )}
 
-      <p>Members: {summary.participantCount}</p>
-      <p>Members with items: {summary.orderingMemberCount}</p>
+      <div className="stats-grid">
+        <div className="stat-card">
+          <span className="stat-label">Group members</span>
+          <strong className="stat-value">{summary.participantCount}</strong>
+          <span className="muted">
+            {summary.orderingMemberCount} with items
+          </span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label">Food subtotal</span>
+          <strong className="stat-value amount" dir="ltr">
+            {formatMoney(summary.foodTotalFils)}
+          </strong>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label">Delivery fee</span>
+          <strong className="stat-value amount" dir="ltr">
+            {formatMoney(summary.deliveryFeeFils)}
+          </strong>
+        </div>
+        <div className="stat-card stat-card-accent">
+          <span className="stat-label">
+            {summary.isFinal ? "Final total" : "Estimated total"}
+          </span>
+          <strong className="stat-value amount" dir="ltr">
+            {formatMoney(summary.totalFils)}
+          </strong>
+        </div>
+      </div>
 
-      <h3>Restaurant Items</h3>
+      <section className="detail-card">
+        <p className="eyebrow">READY FOR THE RESTAURANT</p>
+        <h3>Grouped items</h3>
 
-      {summary.items.length === 0 ? (
-        <p>This order has no itmes yet.</p>
-      ) : (
-        <table border="1">
-          <thead>
-            <tr>
-              <th scope="col">Profuct</th>
-              <th scope="col">Preparation note</th>
-              <th scope="col">Quantity</th>
-              <th scope="col">Unit price</th>
-              <th scope="col">Line total</th>
-            </tr>
-          </thead>
+        {summary.items.length === 0 ? (
+          <p className="empty-state">This order has no items yet.</p>
+        ) : (
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Product</th>
+                  <th scope="col">Preparation note</th>
+                  <th scope="col">Quantity</th>
+                  <th scope="col">Unit price</th>
+                  <th scope="col">Line total</th>
+                </tr>
+              </thead>
 
-          <tbody>
-            {/* Keep different notes as separate grouped lines. */}
-            {summary.items.map((item) => (
-              <tr key={JSON.stringify([item.productId, item.note])}>
-                <td>{item.name}</td>
-                <td>{item.note || "No note."}</td>
-                <td>{item.quantity}</td>
-                <td dir="ltr">{formatMoney(item.unitPriceFils)}</td>
-                <td dir="ltr">{formatMoney(item.lineTotalFils)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+              <tbody>
+                {/* Keep different notes as separate grouped lines. */}
+                {summary.items.map((item) => (
+                  <tr key={JSON.stringify([item.productId, item.note])}>
+                    <td>{item.name}</td>
+                    <td>{item.note || "No note."}</td>
+                    <td>{item.quantity}</td>
+                    <td dir="ltr">{formatMoney(item.unitPriceFils)}</td>
+                    <td dir="ltr">{formatMoney(item.lineTotalFils)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
-      <MemberPaymentsTable summary={summary} />
-
-      <p>Food total: {formatMoney(summary.foodTotalFils)}</p>
-      <p>Delivery: {formatMoney(summary.deliveryFeeFils)}</p>
-      <p>Displayed total: {formatMoney(summary.totalFils)}</p>
+      <section className="detail-card">
+        <MemberPaymentsTable summary={summary} />
+      </section>
 
       <ConfirmOrderPanel summary={summary} />
     </section>

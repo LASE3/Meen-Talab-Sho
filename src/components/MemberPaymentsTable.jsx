@@ -102,96 +102,114 @@ export default function MemberPaymentTable({ summary }) {
   if (!order.isOrganizer) return null;
 
   return (
-    <section>
+    <section className="payments-panel">
+      <p className="eyebrow">KEEP TRACK TOGETHER</p>
       <h3>Member Bills</h3>
 
       {!summary.isFinal && summary.status !== "Cancelled" && (
-        <p>Payment can be recorded after the order is confirmed.</p>
+        <p className="muted">
+          Payment can be recorded after the order is confirmed.
+        </p>
       )}
 
       {canRecord && (
-        <p>
-          Record payment adter receiving the full amount outside this app.
+        <p className="muted">
+          Record payment after receiving the full amount outside this app.
           Partial payments are not supported.
         </p>
       )}
 
-      <table border="1">
-        <thead>
-          <tr>
-            <th scope="col">Member</th>
-            <th scope="col">Food</th>
-            <th scope="col">Delivery share</th>
-            <th scope="col">Total</th>
-
-            {canRecord && (
-              <>
-                <th scope="col">Payment record</th>
-                <th scope="col">Recorded time</th>
-                <th scope="col">Action</th>
-              </>
-            )}
-          </tr>
-        </thead>
-
-        <tbody>
-          {/* Keep each payment connected to the member's user ID. */}
-          {summary.bills.map((bill) => (
-            <tr key={bill.userId}>
-              <td>{bill.name}</td>
-              <td dir="ltr">{formatMoney(bill.foodTotalFils)}</td>
-              <td dir="ltr">{formatMoney(bill.deliveryShareFils)}</td>
-              <td dir="ltr">{formatMoney(bill.totalFils)}</td>
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Member</th>
+              <th scope="col">Food</th>
+              <th scope="col">Delivery share</th>
+              <th scope="col">Total</th>
 
               {canRecord && (
                 <>
-                  <td>
-                    {bill.totalFils === 0
-                      ? "No amount due."
-                      : bill.paid
-                        ? "Recorded as paid."
-                        : "No payment recorded"}
-                  </td>
-
-                  <td>
-                    {bill.paid && bill.paidAt ? (
-                      <time dateTime={bill.paidAt}>
-                        {new Date(bill.paidAt).toLocaleString()}
-                      </time>
-                    ) : (
-                      "-"
-                    )}
-                  </td>
-
-                  <td>
-                    {bill.totalFils > 0 ? (
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => handlePayment(bill)}
-                      >
-                        {busyUser === bill.userId
-                          ? "Saving..."
-                          : bill.paid
-                            ? "Undo Payment"
-                            : "Record  Full Payment"}
-                      </button>
-                    ) : (
-                      "-"
-                    )}
-                  </td>
+                  <th scope="col">Payment record</th>
+                  <th scope="col">Recorded time</th>
+                  <th scope="col">Action</th>
                 </>
               )}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+
+          <tbody>
+            {/* Keep each payment connected to the member's user ID. */}
+            {summary.bills.map((bill) => (
+              <tr key={bill.userId}>
+                <td>{bill.name}</td>
+                <td dir="ltr">{formatMoney(bill.foodTotalFils)}</td>
+                <td dir="ltr">{formatMoney(bill.deliveryShareFils)}</td>
+                <td dir="ltr">{formatMoney(bill.totalFils)}</td>
+
+                {canRecord && (
+                  <>
+                    <td>
+                      {bill.totalFils === 0
+                        ? "No amount due."
+                        : bill.paid
+                          ? "Recorded as paid."
+                          : "No payment recorded"}
+                    </td>
+
+                    <td>
+                      {bill.paid && bill.paidAt ? (
+                        <time dateTime={bill.paidAt}>
+                          {new Date(bill.paidAt).toLocaleString()}
+                        </time>
+                      ) : (
+                        "-"
+                      )}
+                    </td>
+
+                    <td>
+                      {bill.totalFils > 0 ? (
+                        <button
+                          className={
+                            bill.paid ? "button-secondary" : "button-primary"
+                          }
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handlePayment(bill)}
+                        >
+                          {busyUser === bill.userId
+                            ? "Saving..."
+                            : bill.paid
+                              ? "Undo Payment"
+                              : "Record Full Payment"}
+                        </button>
+                      ) : (
+                        "-"
+                      )}
+                    </td>
+                  </>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       {canRecord && (
-        <>
-          <p>Recorded paid: {formatMoney(summary.paidTotalFils)}</p>
-          <p>Remaining: {formatMoney(summary.unpaidTotalFils)}</p>
-        </>
+        <div className="payment-totals">
+          <p>
+            Recorded paid:{" "}
+            <strong className="amount" dir="ltr">
+              {formatMoney(summary.paidTotalFils)}
+            </strong>
+          </p>
+          <p>
+            Remaining:{" "}
+            <strong className="amount" dir="ltr">
+              {formatMoney(summary.unpaidTotalFils)}
+            </strong>
+          </p>
+        </div>
       )}
     </section>
   );

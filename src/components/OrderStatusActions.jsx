@@ -101,25 +101,37 @@ export default function OrderStatusActions({ order, reloadOrder }) {
   }
 
   return (
-    <section aria-label="Order status">
-      <p>Order status: {order.status}</p>
+    <section className="order-status-bar" aria-label="Order status">
+      <p>
+        Order status:{" "}
+        <span className="status-badge" data-status={order.status}>
+          {order.status}
+        </span>
+      </p>
 
       {order.status === "Cancelled" && (
-        <p>
+        <p className="notice">
           This order is cancelled and stays in your history. Editing is
           unavailable, and no payment is due.
         </p>
       )}
 
       {order.status === "Delivered" && (
-        <p>
+        <p className="notice">
           Delivery does not mark bills as paid. Payment records are managed
           separately by the organizer.
         </p>
       )}
 
       {canUpdate && (
-        <button type="button" onClick={handleUpdate} disabled={busy}>
+        <button
+          className={
+            action.status === "Cancelled" ? "button-danger" : "button-primary"
+          }
+          type="button"
+          onClick={handleUpdate}
+          disabled={busy}
+        >
           {busy ? "Updating..." : action.label}
         </button>
       )}

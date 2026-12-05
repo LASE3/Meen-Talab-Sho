@@ -91,7 +91,12 @@ export default function LockOrderButton({ order, reloadOrder }) {
   if (!canLock) return null;
 
   return (
-    <button type="button" onClick={handleLock} disabled={busy}>
+    <button
+      className="button-secondary lock-order-button"
+      type="button"
+      onClick={handleLock}
+      disabled={busy}
+    >
       {busy ? "Locking..." : "Lock Order"}
     </button>
   );

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 
-// Show the order code and allaw autamatic or maunal coping.
+// Show the order code and support automatic or manual copying.
 export default function JoimCodeCard({ orderId, joinCode }) {
   const codeRef = useRef(null);
   const mountedRef = useRef(null);
@@ -50,28 +50,33 @@ export default function JoimCodeCard({ orderId, joinCode }) {
   }
 
   return (
-    <section>
-      <h3>Share Order</h3>
+    <section className="detail-card join-code-card">
+      <p className="eyebrow">BETTER TOGETHER</p>
+      <h3>Invite your people</h3>
+      <p className="muted">Share this code so your group can join the order.</p>
 
-      <label htmlFor={inputId}>Join Code: </label>
+      <label htmlFor={inputId}>Join code</label>
 
-      <input
-        id={inputId}
-        ref={codeRef}
-        type="text"
-        value={joinCode}
-        readOnly
-        dir="ltr"
-        onClick={selectCode}
-      />
+      <div className="join-code-field">
+        <input
+          id={inputId}
+          ref={codeRef}
+          type="text"
+          value={joinCode}
+          readOnly
+          dir="ltr"
+          onClick={selectCode}
+        />
 
-      <button
-        type="button"
-        onClick={handleCopy}
-        disabled={copyStatus === "copying"}
-      >
-        {copyStatus === "copying" ? "Copying..." : "Copy code"}
-      </button>
+        <button
+          className="button-primary"
+          type="button"
+          onClick={handleCopy}
+          disabled={copyStatus === "copying"}
+        >
+          {copyStatus === "copying" ? "Copying..." : "Copy code"}
+        </button>
+      </div>
 
       {copyStatus === "copied" && <p role="status">Code copied.</p>}
 

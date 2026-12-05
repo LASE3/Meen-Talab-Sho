@@ -8,6 +8,7 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { loadCart } from "../store/appDataThunks.js";
 import AddToCartPanel from "../components/AddToCartPanel.jsx";
+import Icon from "../components/Icon.jsx";
 
 // Show a restaurant menu directly or inside an order.
 export default function MenuPage() {
@@ -168,60 +169,85 @@ export default function MenuPage() {
     : result.items;
 
   return (
-    <section>
-      <h2>{result.restaurant.name}</h2>
-      <p>Status : {result.restaurant.isOpen ? "Open" : " Closed"}</p>
-      {order && <p>Order: {order.title}</p>}
-
-      <Link to={backTo}>{order ? "Back to Order" : "Back to Restaurants"}</Link>
-      <button type="button" onClick={reloadMenu} disabled={adding}>
-        Update List
-      </button>
-
-      <div>
-        <label htmlFor="menu-category">Category</label>
-
-        <select
-          id="menu-category"
-          value={activeCategory}
-          onChange={handleCategoryChange}
-          disabled={result.items.length === 0}
+    <section className="menu-page">
+      <div className="heading-row">
+        <div className="page-heading">
+          <span className="eyebrow">FRESH PICKS FOR YOUR TABLE</span>
+          <h2 dir="auto">{result.restaurant.name}</h2>
+          <p>
+            {order ? (
+              <>
+                Choosing for <strong dir="auto">{order.title}</strong>
+              </>
+            ) : (
+              "Find something delicious for your next group order."
+            )}
+          </p>
+        </div>
+        <span
+          className="status-badge"
+          data-status={result.restaurant.isOpen ? "Open" : "Closed"}
         >
-          <option value="">All categories</option>
-          {/* Show each category once  */}
-          {categories.map((itemCategory) => (
-            <option key={itemCategory} value={itemCategory}>
-              {itemCategory}
-            </option>
-          ))}
-        </select>
+          {result.restaurant.isOpen ? "Open" : "Closed"}
+        </span>
+      </div>
+      <div className="page-actions">
+        <Link className="button button-secondary" to={backTo}>
+          {order ? "Back to order" : "All restaurants"}
+        </Link>
+        <button type="button" onClick={reloadMenu} disabled={adding}>
+          <Icon name="refresh" size={16} />
+          Refresh menu
+        </button>
+      </div>
+      <div className="filter-bar" style={{ marginTop: 24 }}>
+        <div className="form-field">
+          <label htmlFor="menu-category">Category</label>
+
+          <select
+            id="menu-category"
+            value={activeCategory}
+            onChange={handleCategoryChange}
+            disabled={result.items.length === 0}
+          >
+            <option value="">All categories</option>
+            {/* Show each category once  */}
+            {categories.map((itemCategory) => (
+              <option key={itemCategory} value={itemCategory}>
+                {itemCategory}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {result.items.length === 0 ? (
-        <p>No Menu items yet.</p>
+        <p className="empty-state">
+          The menu is being prepared. Check back soon.
+        </p>
       ) : (
-        <table border="1">
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Category</th>
-              <th scope="col">Price</th>
-              <th scope="col">Availability</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {/* Show the items that match the category filter. */}
-            {visibleItems.map((item) => (
-              <tr key={item.id}>
-                <td>{item.name}</td>
-                <td>{item.category}</td>
-                <td dir="ltr">{(item.priceFils / 1000).toFixed(3)} JOD</td>
-                <td>{item.available ? "Available" : "Unavailable"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ul className="menu-grid">
+          {visibleItems.map((item) => (
+            <li className="menu-card" key={item.id}>
+              <span className="card-icon">
+                <Icon name="restaurant" size={25} />
+              </span>
+              <h3 dir="auto">{item.name}</h3>
+              <p dir="auto">{item.category}</p>
+              <div className="card-footer">
+                <span className="price" dir="ltr">
+                  {(item.priceFils / 1000).toFixed(3)} <small>JOD</small>
+                </span>
+                <span
+                  className="status-badge"
+                  data-status={item.available ? "Available" : "Unavailable"}
+                >
+                  {item.available ? "Available" : "Unavailable"}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
 
       {order && (

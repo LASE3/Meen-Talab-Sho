@@ -305,22 +305,36 @@ export default function AdminMenuPage() {
   }
 
   return (
-    <section>
-      <h2>Menu Management</h2>
+    <section className="page-panel admin-page">
+      <div className="page-heading page-heading-with-back">
+        <span className="eyebrow">ON THE MENU</span>
+        <h2>Menu Management</h2>
+        <Link
+          className="button button-primary page-back-button"
+          to="/admin/restaurants"
+        >
+          Back to Restaurant
+        </Link>
+        <p>Manage menu items, prices, and what’s available to order.</p>
+      </div>
 
-      <Link to="/admin/restaurants">Back to Restaurant</Link>
+      <div className="toolbar">
+        <button type="button" onClick={reloadMenu} disabled={isSaving}>
+          Update List!
+        </button>
+      </div>
 
-      <button type="button" onClick={reloadMenu} disabled={isSaving}>
-        Update List!
-      </button>
+      <form
+        className="structured-form"
+        onSubmit={handleSaveMenuItem}
+        noValidate
+      >
+        <h3>{editingId !== null ? "Edit menu item" : "Add a menu item"}</h3>
 
-      <form onSubmit={handleSaveMenuItem} noValidate>
-        <h3>{editingId !== null ? "Edit Menu" : "Add Menu Items"}</h3>
-
-        <fieldset disabled={isSaving}>
+        <fieldset className="form-grid" disabled={isSaving}>
           {/* Show the name and catogory field.*/}
           {["name", "category"].map((field) => (
-            <div key={field}>
+            <div className="form-field" key={field}>
               <label htmlFor={`menu-${field}`}>
                 {field === "name" ? "Name" : "Category"}
               </label>
@@ -338,7 +352,7 @@ export default function AdminMenuPage() {
             </div>
           ))}
 
-          <div>
+          <div className="form-field">
             <label htmlFor="menu-price">Price (fils)</label>
             <input
               id="menu-price"
@@ -355,69 +369,79 @@ export default function AdminMenuPage() {
             {errors.priceFils && <p role="alert">{errors.priceFils}</p>}
           </div>
 
-          <label htmlFor="menu-available">
-            <input
-              id="menu-available"
-              name="available"
-              type="checkbox"
-              checked={formData.available}
-              onChange={handleFormChange}
-            />
-            Available
-          </label>
+          <div className="form-field">
+            <label className="checkbox-field" htmlFor="menu-available">
+              <input
+                id="menu-available"
+                name="available"
+                type="checkbox"
+                checked={formData.available}
+                onChange={handleFormChange}
+              />
+              Available
+            </label>
+          </div>
 
-          {errors.form && <p role="alert">{errors.form}</p>}
-
-          <button type="submit">
-            {isSaving
-              ? "Saving.."
-              : editingId !== null
-                ? "Save Changes"
-                : "Add Item"}
-          </button>
-          {editingId !== null && (
-            <button type="button" onClick={resetMenuForm} disabled={isSaving}>
-              Cancel
-            </button>
+          {errors.form && (
+            <p className="full-width" role="alert">
+              {errors.form}
+            </p>
           )}
+
+          <div className="form-actions full-width">
+            <button className="button-primary" type="submit">
+              {isSaving
+                ? "Saving.."
+                : editingId !== null
+                  ? "Save Changes"
+                  : "Add menu item"}
+            </button>
+            {editingId !== null && (
+              <button type="button" onClick={resetMenuForm} disabled={isSaving}>
+                Cancel
+              </button>
+            )}
+          </div>
         </fieldset>
       </form>
 
       {result.items.length === 0 ? (
         <p>No menu items yet.</p>
       ) : (
-        <table border="1">
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Category</th>
-              <th scope="col">Price</th>
-              <th scope="col">Availability</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {/* Show one row for each menu item. */}
-            {result.items.map((item) => (
-              <tr key={item.id}>
-                <td>{item.name}</td>
-                <td>{item.category}</td>
-                <td dir="ltr">{(item.priceFils / 1000).toFixed(3)} JOD</td>
-                <td>{item.available ? "Available" : "Unavailable"}</td>
-                <td>
-                  <button
-                    type="button"
-                    onClick={() => handleEditMenuItem(item)}
-                    disabled={isSaving}
-                  >
-                    Edit
-                  </button>
-                </td>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Category</th>
+                <th scope="col">Price</th>
+                <th scope="col">Availability</th>
+                <th scope="col">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+
+            <tbody>
+              {/* Show one row for each menu item. */}
+              {result.items.map((item) => (
+                <tr key={item.id}>
+                  <td>{item.name}</td>
+                  <td>{item.category}</td>
+                  <td dir="ltr">{(item.priceFils / 1000).toFixed(3)} JOD</td>
+                  <td>{item.available ? "Available" : "Unavailable"}</td>
+                  <td>
+                    <button
+                      type="button"
+                      onClick={() => handleEditMenuItem(item)}
+                      disabled={isSaving}
+                    >
+                      Edit
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );

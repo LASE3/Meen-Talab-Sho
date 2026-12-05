@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
+import PasswordField from "../components/PasswordField.jsx";
 
 // Show the login form and handle login.
 export default function LoginPage() {
@@ -38,14 +39,17 @@ export default function LoginPage() {
     e.preventDefault();
     if (isSubmitting) return;
 
+    // Read the visible fields, including values filled by the browser.
+    const fields = new FormData(e.currentTarget);
+    const email = String(fields.get("email") ?? "").trim();
+    const password = String(fields.get("password") ?? "");
     const newErrors = {};
-    const email = formData.email.trim();
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       newErrors.email = "Enter a valid Email.";
     }
 
-    if (!formData.password) {
+    if (!password) {
       newErrors.password = "Enter a password.";
     }
 
@@ -57,7 +61,7 @@ export default function LoginPage() {
     try {
       await login({
         email: email.toLowerCase(),
-        password: formData.password,
+        password,
       });
     } catch (error) {
       const apiError = error.response?.data?.error;
@@ -78,14 +82,26 @@ export default function LoginPage() {
   }
 
   if (status === "checking") {
-    return <p role="status">Checking....</p>;
+    return (
+      <p className="loading-state" role="status">
+        Getting your table ready...
+      </p>
+    );
   }
 
   if (status === "error") {
     return (
-      <button type="button" onClick={retrySessionCheck}>
-        Try again!?
-      </button>
+      <section className="empty-state">
+        <h2>Let’s try that again</h2>
+        <p>Check your connection, then continue to your account.</p>
+        <button
+          className="button-primary"
+          type="button"
+          onClick={retrySessionCheck}
+        >
+          Try again
+        </button>
+      </section>
     );
   }
 
@@ -94,45 +110,133 @@ export default function LoginPage() {
   }
 
   return (
-    <section>
-      <h2>Log in Page</h2>
-
-      {state?.message && <p role="status">{state.message}</p>}
-
-      <form onSubmit={handleSubmit} noValidate>
-        <div>
-          <label htmlFor="login-email">Email:</label>
-          <input
-            id="login-email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            value={formData.email}
-            onChange={handleChange}
-            disabled={isSubmitting}
-            required
-          />
-          {errors.email && <p role="alert">{errors.email}</p>}
+    <section className="auth-layout" aria-labelledby="login-title">
+      <aside className="auth-story">
+        <span className="auth-story-kicker">GOOD FOOD. GOOD COMPANY.</span>
+        <div className="auth-orbit" aria-hidden="true">
+          <span className="auth-orbit-inner">
+            <svg viewBox="0 0 80 80" fill="none">
+              <circle
+                cx="40"
+                cy="40"
+                r="22"
+                stroke="currentColor"
+                strokeWidth="2.5"
+              />
+              <circle
+                cx="40"
+                cy="40"
+                r="15"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M8 18v14c0 5 8 5 8 0V18M12 18v44M69 18c-6 8-7 18 0 22v22M69 18v22"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+            </svg>
+          </span>
+          <span className="auth-orbit-dot auth-orbit-dot-one" />
+          <span className="auth-orbit-dot auth-orbit-dot-two" />
+          <span className="auth-orbit-dot auth-orbit-dot-three" />
         </div>
-        <div>
-          <label htmlFor="login-password">Password:</label>
-          <input
-            id="login-password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            value={formData.password}
-            onChange={handleChange}
-            disabled={isSubmitting}
-            required
-          />
-          {errors.password && <p role="alert">{errors.password}</p>}
-        </div>
+        <h2 className="auth-story-title">
+          A better way
+          <br />
+          to order together.
+        </h2>
+        <p className="auth-story-description">
+          Bring everyone’s favorites to one table. We’ll help you keep the
+          details in order.
+        </p>
+        <ul className="auth-features">
+          <li>
+            <span>01</span> Pick a restaurant together
+          </li>
+          <li>
+            <span>02</span> Keep everyone’s order separate
+          </li>
+          <li>
+            <span>03</span> Split delivery fairly
+          </li>
+        </ul>
+      </aside>
 
-        <button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Loging in..." : "Log in"}
-        </button>
-      </form>
+      <div className="auth-form-panel">
+        <span className="auth-eyebrow">YOUR NEXT MEAL STARTS HERE</span>
+        <h2 className="auth-title" id="login-title">
+          Welcome back.
+        </h2>
+        <p className="auth-description">Log in to see what’s on the table.</p>
+
+        {state?.message && (
+          <p className="auth-notice" role="status">
+            {state.message}
+          </p>
+        )}
+
+        <form className="auth-form" onSubmit={handleSubmit} noValidate>
+          <div className="form-field">
+            <label htmlFor="login-email">Email address</label>
+            <input
+              id="login-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              dir="ltr"
+              value={formData.email}
+              onChange={handleChange}
+              disabled={isSubmitting}
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? "login-email-error" : undefined}
+              required
+            />
+            {errors.email && (
+              <p className="field-error" id="login-email-error" role="alert">
+                {errors.email}
+              </p>
+            )}
+          </div>
+          <div className="form-field">
+            <label htmlFor="login-password">Password</label>
+            <PasswordField
+              id="login-password"
+              name="password"
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              dir="ltr"
+              value={formData.password}
+              onChange={handleChange}
+              disabled={isSubmitting}
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={
+                errors.password ? "login-password-error" : undefined
+              }
+              required
+            />
+            {errors.password && (
+              <p className="field-error" id="login-password-error" role="alert">
+                {errors.password}
+              </p>
+            )}
+          </div>
+
+          <button
+            className="button-primary"
+            type="submit"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Logging in..." : "Log in"}
+            {!isSubmitting && <span aria-hidden="true">↗</span>}
+          </button>
+        </form>
+        <p className="auth-switch">
+          New to the table? <Link to="/register">Create an account</Link>
+        </p>
+      </div>
     </section>
   );
 }
