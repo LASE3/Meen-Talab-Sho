@@ -111,12 +111,20 @@ export default function MyOrderPage() {
 
     if (result.status !== "ready") {
       return (
-        <button type="button" onClick={reloadOrders}>
-          Try Again!?
-        </button>
+        <div className="empty-state" role="alert">
+          <h3>We couldn't load your orders.</h3>
+          <p>Please try again in a moment.</p>
+
+          <button
+            className="button-primary"
+            type="button"
+            onClick={reloadOrders}
+          >
+            Try again
+          </button>
+        </div>
       );
     }
-
     if (result.data.length === 0) {
       return (
         <div className="empty-state">
