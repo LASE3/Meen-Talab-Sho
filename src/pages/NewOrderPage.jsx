@@ -199,17 +199,20 @@ function NewOrderForm({ initialRestaurantId, token }) {
 
       const fieldErrors = getOrderFieldErrors(error);
 
-      dispatch({
-        type: "SET_ERRORS",
-        errors: fieldErrors,
-      });
-
       if (Object.keys(fieldErrors).length === 0) {
+        fieldErrors.form =
+          "We couldn't complete your request. Please try again";
+
         console.error(
           "ORDER_CREATE_FAILED",
           error.response?.data?.error?.code ?? error.code ?? "UNKNOWN_ERROR",
         );
       }
+
+      dispatch({
+        type: "SET_ERRORS",
+        errors: fieldErrors,
+      });
     } finally {
       savingRef.current = false;
 

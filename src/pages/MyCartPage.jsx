@@ -4,6 +4,7 @@ import { Link, useOutletContext } from "react-router-dom";
 import useAuth from "../hooks/useAuth.js";
 import { loadCart } from "../store/appDataThunks.js";
 import CartContents from "../components/CartContents.jsx";
+import RequestError from "../components/RequestError.jsx";
 
 // Show the current user's cart from Redux.
 export default function MyCartPage() {
@@ -73,9 +74,7 @@ export default function MyCartPage() {
 
   if (result.status !== "ready") {
     return (
-      <button type="button" onClick={reloadOrder}>
-        Try Again
-      </button>
+      <RequestError title="We couldn't load your cart." onRetry={reloadOrder} />
     );
   }
 

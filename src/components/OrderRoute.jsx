@@ -7,6 +7,7 @@ import useOrderDeadline from "../hooks/useOrderDeadline.js";
 import LockOrderButton from "./LockOrderButton.jsx";
 import ReopenOrderForm from "./ReopenOrderForm.jsx";
 import OrderStatusActions from "./OrderStatusActions.jsx";
+import RequestError from "./RequestError.jsx";
 
 // Start a new membership check when the order or session changes.
 export default function OrderRoute() {
@@ -97,9 +98,10 @@ function OrderLoader({ orderId, token }) {
 
   if (result.status !== "ready") {
     return (
-      <button type="button" onClick={reloadOrder}>
-        Try Again
-      </button>
+      <RequestError
+        title="We couldn't load this order."
+        onRetry={reloadOrder}
+      />
     );
   }
 

@@ -140,6 +140,9 @@ export default function AddToCartPanel({
       } else if (apiCode === "VALIDATION_ERROR" && apiError.fields?.note) {
         setErrors({ note: "Note must not exceed 200 characters." });
       } else {
+        setErrors({
+          form: "We couldn't update your cart. Please try again.",
+        });
         console.error(
           "CART_ADD_FAILED",
           apiCode ?? error.code ?? "UNKNOWN_ERROR",
@@ -259,6 +262,12 @@ export default function AddToCartPanel({
 
               {errors.note && <p role="alert">{errors.note}</p>}
             </div>
+
+            {errors.form && (
+              <p className="form-field-wide" role="alert">
+                {errors.form}
+              </p>
+            )}
 
             <div className="page-actions form-field-wide">
               <button type="submit">

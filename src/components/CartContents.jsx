@@ -88,6 +88,9 @@ export default function CartContents({ cart }) {
       return;
     }
 
+    // Clear the previous request message.
+    setErrors((current) => ({ ...current, form: "" }));
+
     savingRef.current = true;
     setBusy(true);
 
@@ -134,6 +137,10 @@ export default function CartContents({ cart }) {
       } else if (apiCode === "VALIDATION_ERROR" && apiError.fields?.note) {
         setErrors({ note: "Note must not exceed 200 characters." });
       } else {
+        setErrors({
+          form: "We couldn't update your cart. Please try again.",
+        });
+
         console.error(
           "CART_CHANGE_FAILED",
           apiCode ?? error.code ?? "UNKNOWN_ERROR",
@@ -242,6 +249,12 @@ export default function CartContents({ cart }) {
       {notice && (
         <p className="notice" role="alert">
           {notice}
+        </p>
+      )}
+
+      {errors.form && (
+        <p className="form-field-wide" role="alert">
+          {errors.form}
         </p>
       )}
 

@@ -101,9 +101,11 @@ function JoinOrderForm({ token }) {
       } else if (httpStatus === 403) {
         setErrros("Your account cannot join this order.");
       } else {
+        setErrros("We couldn't join the order. Please try again.");
+
         console.error(
           "ORDER_JOIN_FAILED",
-          apiCode ?? requestError.code ?? "UNKNOWN_ERROR",
+          apiCode ?? requestError.code ?? "UNKNOWN",
         );
       }
     } finally {
