@@ -5,6 +5,7 @@ export async function getGroupOrder(orderId, token) {
     const response = await axios.get(
         `/api/group-orders/${encodeURIComponent(orderId)}`,
         {
+            timeout: 10000,
             headers: {
                 Authorization: `Bearer ${token}`,
             },
@@ -18,6 +19,7 @@ export async function getOrderSummary(orderId, token) {
     const response = await axios.get(
         `/api/group-orders/${encodeURIComponent(orderId)}/summary`,
         {
+            timeout: 10000,
             headers: {
                 Authorization: `Bearer ${token}`,
             },

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import useAuth from "../hooks/useAuth.js";
 import { getMyBill } from "../services/ordersService.js";
+import RequestError from "../components/RequestError.jsx";
 
 // Format an API amount in Jordanian dinars.
 function formatMoney(fils) {
@@ -86,11 +87,9 @@ export default function MyBillpage() {
     );
   }
 
-  if (result.status !== "ready") {
+  if (result.status === "error") {
     return (
-      <button type="button" onClick={reloadOrder}>
-        Try Again
-      </button>
+      <RequestError title="We couldn't load your bill." onRetry={reloadOrder} />
     );
   }
 

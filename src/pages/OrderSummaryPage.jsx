@@ -4,6 +4,7 @@ import useAuth from "../hooks/useAuth";
 import { getOrderSummary } from "../services/ordersService.js";
 import ConfirmOrderPanel from "../components/ConfirmOrderPanel.jsx";
 import MemberPaymentsTable from "../components/MemberPaymentsTable.jsx";
+import RequestError from "../components/RequestError.jsx";
 
 // Format an API amount in Jordanian dinars.
 function formatMoney(fils) {
@@ -80,11 +81,12 @@ export default function OrderSummaryPage() {
     );
   }
 
-  if (result.status !== "ready") {
+  if (result.status === "error") {
     return (
-      <button type="button" onClick={reloadOrder}>
-        Try Again?!
-      </button>
+      <RequestError
+        title="We couldn't load the order summary."
+        onRetry={reloadOrder}
+      />
     );
   }
 

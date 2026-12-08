@@ -125,6 +125,10 @@ export default function ReopenOrderForm({ order, reloadOrder }) {
         return;
       }
 
+      setErrors({
+        form: "We couldn't reopen this order. Please try again.",
+      });
+
       console.error(
         "ORDER_REOPEN_FAILED",
         code ?? error.code ?? "UNKNOWN_ERROR",
@@ -175,6 +179,12 @@ export default function ReopenOrderForm({ order, reloadOrder }) {
 
             {errors.expectedAt && <p role="alert">{errors.expectedAt}</p>}
           </div>
+
+          {errors.form && (
+            <p className="full-width" role="alert">
+              {errors.form}
+            </p>
+          )}
 
           <div className="form-actions">
             <button className="button-primary" type="submit">

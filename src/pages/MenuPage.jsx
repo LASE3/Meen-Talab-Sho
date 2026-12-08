@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { loadCart } from "../store/appDataThunks.js";
 import AddToCartPanel from "../components/AddToCartPanel.jsx";
 import Icon from "../components/Icon.jsx";
+import RequestError from "../components/RequestError.jsx";
 
 // Show a restaurant menu directly or inside an order.
 export default function MenuPage() {
@@ -135,9 +136,7 @@ export default function MenuPage() {
 
   if (result.status === "error") {
     return (
-      <button type="button" onClick={reloadMenu}>
-        Try Again?!
-      </button>
+      <RequestError title="We couldn't load this menu." onRetry={reloadMenu} />
     );
   }
 
@@ -152,9 +151,7 @@ export default function MenuPage() {
 
   if (order && cartResult.status !== "ready") {
     return (
-      <button type="button" onClick={reloadMenu}>
-        Tyr Again?!
-      </button>
+      <RequestError title="We couldn't load your cart." onRetry={reloadMenu} />
     );
   }
 

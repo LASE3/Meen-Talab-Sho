@@ -9,6 +9,7 @@ export default function LockOrderButton({ order, reloadOrder }) {
   const token = sessionStorage.getItem("meen-talab-sho.token");
 
   const [busy, setBusy] = useState(false);
+  const [requestError, setRequestError] = useState("");
   const mountedRef = useRef(false);
   const savingRef = useRef(false);
 
@@ -48,6 +49,7 @@ export default function LockOrderButton({ order, reloadOrder }) {
       return;
     }
 
+    setRequestError("");
     savingRef.current = true;
     setBusy(true);
 
@@ -77,6 +79,7 @@ export default function LockOrderButton({ order, reloadOrder }) {
         reloadOrder();
         return;
       }
+      setRequestError("We couldn't lock this order. Please try again.");
 
       console.error("ORDER_LOCK_FAILED", code ?? error.code ?? "UNKNOWN_ERROR");
     } finally {
@@ -91,13 +94,17 @@ export default function LockOrderButton({ order, reloadOrder }) {
   if (!canLock) return null;
 
   return (
-    <button
-      className="button-secondary lock-order-button"
-      type="button"
-      onClick={handleLock}
-      disabled={busy}
-    >
-      {busy ? "Locking..." : "Lock Order"}
-    </button>
+    <>
+      <button
+        className="button-secondary lock-order-button"
+        type="button"
+        onClick={handleLock}
+        disabled={busy}
+      >
+        {busy ? "Locking..." : "Lock Order"}
+      </button>
+
+      {requestError && <p role="alert">{requestError}</p>}
+    </>
   );
 }

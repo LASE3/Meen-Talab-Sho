@@ -15,6 +15,7 @@ import {
   getOrderFieldErrors,
   orderMessages,
 } from "../utils/orderFormValidation.js";
+import RequestError from "../components/RequestError.jsx";
 
 const fields = [
   { name: "title", label: "Title", type: "text" },
@@ -232,9 +233,10 @@ function NewOrderForm({ initialRestaurantId, token }) {
 
   if (result.status === "error") {
     return (
-      <button type="button" onClick={reloadRestaurants}>
-        Try Again?!
-      </button>
+      <RequestError
+        title="We couldn't load the restaurants."
+        onRetry={reloadRestaurants}
+      />
     );
   }
 

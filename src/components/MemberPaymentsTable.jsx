@@ -17,6 +17,7 @@ export default function MemberPaymentTable({ summary }) {
   const token = sessionStorage.getItem(TOKEN_KEY);
 
   const [busyUser, setBusyUser] = useState(null);
+  const [requestError, setRequestError] = useState("");
   const mountedRef = useRef(false);
   const savingRef = useRef(false);
 
@@ -55,6 +56,7 @@ export default function MemberPaymentTable({ summary }) {
       : `Undo the payment record for ${bill.name}? Their full amount will return to the remaining total.`;
 
     if (!window.confirm(message)) return;
+    setRequestError("");
 
     savingRef.current = true;
     setBusyUser(bill.userId);
@@ -85,6 +87,10 @@ export default function MemberPaymentTable({ summary }) {
         reloadOrder();
         return;
       }
+
+      setRequestError(
+        "We couldn't update the payment record. Please try again.",
+      );
 
       console.error(
         "PAYMENT_RECORD_FAILED",
@@ -118,6 +124,8 @@ export default function MemberPaymentTable({ summary }) {
           Partial payments are not supported.
         </p>
       )}
+
+      {requestError && <p role="alert">{requestError}</p>}
 
       <div className="table-scroll">
         <table>

@@ -22,6 +22,7 @@ export default function OrderStatusActions({ order, reloadOrder }) {
   const token = sessionStorage.getItem("meen-talab-sho.token");
 
   const [busy, setBusy] = useState(false);
+  const [requestError, setRequestError] = useState("");
   const mountedRef = useRef(false);
   const savingRef = useRef(false);
 
@@ -56,7 +57,7 @@ export default function OrderStatusActions({ order, reloadOrder }) {
     ) {
       return;
     }
-
+    setRequestError("");
     savingRef.current = true;
     setBusy(true);
 
@@ -86,6 +87,7 @@ export default function OrderStatusActions({ order, reloadOrder }) {
         reloadOrder();
         return;
       }
+      setRequestError("We couldn't change the order status. Please try again.");
 
       console.error(
         "ORDER_STATUS_CHANGE_FAILED",
@@ -134,6 +136,12 @@ export default function OrderStatusActions({ order, reloadOrder }) {
         >
           {busy ? "Updating..." : action.label}
         </button>
+      )}
+
+      {requestError && (
+        <p role="alert" style={{ flex: "0 0 100%" }}>
+          {requestError}
+        </p>
       )}
     </section>
   );

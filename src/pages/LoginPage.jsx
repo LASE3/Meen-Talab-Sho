@@ -71,6 +71,9 @@ export default function LoginPage() {
           password: "Invalid Email or password",
         });
       } else {
+        setErrors({
+          form: "We couldn't log you in. Please try again.",
+        });
         console.error(
           "LOGIN_FAILED",
           apiError?.code ?? error.code ?? "UNKNOWN_ERROR",
@@ -223,6 +226,12 @@ export default function LoginPage() {
               </p>
             )}
           </div>
+
+          {errors.form && (
+            <p className="field-error" role="alert">
+              {errors.form}
+            </p>
+          )}
 
           <button
             className="button-primary"

@@ -6,6 +6,7 @@ import {
   createRestaurant,
   updateRestaurant,
 } from "../services/restaurantsService.js";
+import RequestError from "../components/RequestError.jsx";
 
 // Show the restaurants available for admin management.
 export default function AdminRestaurantsPage() {
@@ -116,9 +117,10 @@ export default function AdminRestaurantsPage() {
 
   if (result.status === "error") {
     return (
-      <button type="button" onClick={reloadRestaurants}>
-        Try Again!
-      </button>
+      <RequestError
+        title="We couldn't load the restaurants."
+        onRetry={reloadRestaurants}
+      />
     );
   }
 
@@ -243,14 +245,17 @@ export default function AdminRestaurantsPage() {
         fieldErrors.form = "Your account cannot save restaurants.";
       }
 
-      setErrors(fieldErrors);
-
       if (Object.keys(fieldErrors).length === 0) {
+        fieldErrors.form =
+          "We couldn't save this restaurant. Please try again.";
+
         console.error(
           "RESTAURANT_SAVE_FAILED",
           apiError?.code ?? error.code ?? "UNKNOWN_ERROR",
         );
       }
+
+      setErrors(fieldErrors);
     } finally {
       savinfRef.current = false;
 

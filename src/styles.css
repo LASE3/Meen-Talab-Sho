@@ -25,7 +25,7 @@
 
 body {
   margin: 0;
-  min-width: 320px;
+  min-width: 0;
 }
 
 button,
@@ -2443,4 +2443,26 @@ section[aria-label="Order status"] button {
   .bill-card {
     break-inside: avoid;
   }
+}
+
+/* Let the guest header wrap on small screens. */
+@media (max-width: 420px) {
+  .is-guest .sidebar {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .is-guest .guest-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* Keep long titles inside their cards and headings. */
+.page-heading h2,
+.page-heading p,
+.order-card h3,
+.restaurant-body h3,
+.menu-card h3 {
+  overflow-wrap: anywhere;
 }

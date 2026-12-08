@@ -15,6 +15,7 @@ export default function LeaveOrderButton() {
   const token = sessionStorage.getItem("meen-talab-sho.token");
 
   const [busy, setBusy] = useState(false);
+  const [requestError, setRequestError] = useState("");
   const mountedRef = useRef(false);
   const savingRef = useRef(false);
 
@@ -53,7 +54,7 @@ export default function LeaveOrderButton() {
     ) {
       return;
     }
-
+    setRequestError("");
     savingRef.current = true;
     setBusy(true);
 
@@ -92,6 +93,8 @@ export default function LeaveOrderButton() {
         return;
       }
 
+      setRequestError("We couldn't leave this order. Please try again.");
+
       console.error(
         "ORDER_LEAVE_FAILED",
         code ?? error.code ?? "UNKNOWN_ERROR",
@@ -108,13 +111,21 @@ export default function LeaveOrderButton() {
   if (!canLeave) return null;
 
   return (
-    <button
-      className="button-danger"
-      type="button"
-      onClick={handleLeave}
-      disabled={busy}
-    >
-      {busy ? "Leaving..." : "Leave Order"}
-    </button>
+    <>
+      <button
+        className="button-danger"
+        type="button"
+        onClick={handleLeave}
+        disabled={busy}
+      >
+        {busy ? "Leaving..." : "Leave Order"}
+      </button>
+
+      {requestError && (
+        <p role="alert" style={{ flex: "0 0 100%" }}>
+          {requestError}
+        </p>
+      )}
+    </>
   );
 }

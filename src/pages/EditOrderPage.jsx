@@ -7,6 +7,7 @@ import {
   validateOrderForm,
   getOrderFieldErrors,
 } from "../utils/orderFormValidation.js";
+import RequestError from "../components/RequestError.jsx";
 
 const fields = [
   { name: "title", label: "Title", type: "text" },
@@ -159,14 +160,20 @@ function EditOrderForm({ order, token, reloadOrder }) {
       }
 
       const fieldErrors = getOrderFieldErrors(error);
-      dispatch({ type: "SET_ERRORS", errors: fieldErrors });
-
       if (Object.keys(fieldErrors).length === 0) {
+        fieldErrors.form =
+          "We couldn't save your order changes. Please try again.";
+
         console.error(
           "ORDER_UPDATE_FAILED",
           apiCode ?? error.code ?? "UNKNOWN_ERROR",
         );
       }
+
+      dispatch({
+        type: "SET_ERRORS",
+        errors: fieldErrors,
+      });
     } finally {
       savingRef.current = false;
 
@@ -216,6 +223,12 @@ function EditOrderForm({ order, token, reloadOrder }) {
               )}
             </div>
           ))}
+
+          {state.errors.form && (
+            <p className="full-width" role="alert">
+              {state.errors.form}
+            </p>
+          )}
 
           <div className="form-field full-width">
             <label htmlFor="edit-note">Note (optional)</label>

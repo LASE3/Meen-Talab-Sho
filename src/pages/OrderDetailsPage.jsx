@@ -4,6 +4,7 @@ import useAuth from "../hooks/useAuth.js";
 import { getOrderMembers } from "../services/ordersService.js";
 import JoinCodeCard from "../components/JoinCodeCard.jsx";
 import LeaveOrderButton from "../components/LeaveOrderButton.jsx";
+import RequestError from "../components/RequestError.jsx";
 
 // Show one order's details and participants.
 export default function OrderDetailPage() {
@@ -77,9 +78,10 @@ export default function OrderDetailPage() {
 
   if (result.status !== "ready") {
     return (
-      <button type="button" onClick={reloadOrder}>
-        Try Agian?!
-      </button>
+      <RequestError
+        title="We couldn't load the order members."
+        onRetry={reloadOrder}
+      />
     );
   }
 

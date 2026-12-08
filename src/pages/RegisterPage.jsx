@@ -92,14 +92,16 @@ export default function RegisterPage() {
           "This email is already registered. Please use a different email.";
       }
 
-      setErrors(fieldErrors);
-
       if (Object.keys(fieldErrors).length === 0) {
+        fieldErrors.form = "We couldn't create your account. Please try again.";
+
         console.error(
           "REGISTER_FAILED",
           apiError?.code ?? error.code ?? "UNKNOWN_ERROR",
         );
       }
+
+      setErrors(fieldErrors);
     } finally {
       setIsloading(false);
     }
@@ -277,6 +279,12 @@ export default function RegisterPage() {
               </span>
             )}
           </div>
+
+          {errors.form && (
+            <p className="field-error" role="alert">
+              {errors.form}
+            </p>
+          )}
           <button className="button-primary" type="submit" disabled={isLoading}>
             {isLoading ? "Creating your account..." : "Create account"}
             {!isLoading && <span aria-hidden="true">↗</span>}

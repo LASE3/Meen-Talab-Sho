@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import useAuth from "../hooks/useAuth.js";
 import { getRestaurants } from "../services/restaurantsService.js";
 import Icon from "../components/Icon.jsx";
+import RequestError from "../components/RequestError.jsx";
 
 // Show restaurants and search by name or category.
 export default function RestaurantsPage() {
@@ -84,9 +85,10 @@ export default function RestaurantsPage() {
 
   if (result.status === "error") {
     return (
-      <button type="button" onClick={reloadRestaurants}>
-        Try Again
-      </button>
+      <RequestError
+        title="We couldn't load the restaurants."
+        onRetry={reloadRestaurants}
+      />
     );
   }
 

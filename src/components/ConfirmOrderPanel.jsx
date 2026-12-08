@@ -11,6 +11,7 @@ export default function ConfirmOrderPanel({ summary }) {
 
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+  const [requestError, setRequestError] = useState("");
   const mountedRef = useRef(false);
   const savingRef = useRef(false);
 
@@ -53,6 +54,7 @@ export default function ConfirmOrderPanel({ summary }) {
     savingRef.current = true;
     setBusy(true);
     setProblem("");
+    setRequestError("");
 
     try {
       await confirmGroupOrder(order.id, token);
@@ -86,6 +88,8 @@ export default function ConfirmOrderPanel({ summary }) {
         setProblem(code);
         return;
       }
+
+      setRequestError("We couldn't confirm this order. Please try again.");
 
       console.error(
         "ORDER_CONFIRM_FAILED",
@@ -155,6 +159,8 @@ export default function ConfirmOrderPanel({ summary }) {
           </ul>
         </div>
       )}
+
+      {requestError && <p role="alert">{requestError}</p>}
 
       <button
         className="button-primary"

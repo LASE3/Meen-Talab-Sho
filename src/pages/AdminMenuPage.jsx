@@ -13,6 +13,7 @@ const emptyMenuForm = {
   priceFils: "",
   available: true,
 };
+import RequestError from "../components/RequestError.jsx";
 
 // Show the menu itmes for the selected restaurant.
 export default function AdminMenuPage() {
@@ -263,14 +264,16 @@ export default function AdminMenuPage() {
         reloadMenu();
       }
 
-      setErrors(fieldErrors);
-
       if (Object.keys(fieldErrors).length === 0) {
+        fieldErrors.form = "We couldn't save this menu item. Please try again.";
+
         console.error(
           "MENU_ITEM_SAVE_FAILED",
           apiError?.code ?? error.code ?? "UNKNOWN_ERROR",
         );
       }
+
+      setErrors(fieldErrors);
     } finally {
       if (fromOwnerRef.current === requestOwner) {
         savingRef.current = false;
@@ -298,9 +301,10 @@ export default function AdminMenuPage() {
 
   if (result.status === "error") {
     return (
-      <button type="button" onClick={reloadMenu}>
-        Try Again?!
-      </button>
+      <RequestError
+        title="We couldn't load the menu items."
+        onRetry={reloadMenu}
+      />
     );
   }
 
