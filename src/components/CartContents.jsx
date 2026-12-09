@@ -243,7 +243,9 @@ export default function CartContents({ cart }) {
           </strong>
         </div>
       </div>
-
+      {cart.items.length > 0 && (
+        <p className="muted">Cart lines: {cart.items.length}</p>
+      )}
       {!canChange && (
         <p className="notice">This order is closed. The cart is read-only.</p>
       )}
