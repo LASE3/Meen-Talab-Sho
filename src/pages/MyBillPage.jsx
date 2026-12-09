@@ -103,7 +103,9 @@ export default function MyBillpage() {
           <p className="eyebrow">YOUR SHARE, MADE SIMPLE</p>
           <h2>My Bill</h2>
           <p className="muted">
-            {order.title} · {bill.name}
+            <bdi dir="auto">{order.title}</bdi>
+            {" · "}
+            <bdi dir="auto">{bill.name}</bdi>
           </p>
         </div>
         <span className="status-badge" data-status={bill.status}>
@@ -159,8 +161,13 @@ export default function MyBillpage() {
                   {/* Show only the saved lines in this user's bill. */}
                   {bill.items.map((item) => (
                     <tr key={item.id}>
-                      <td>{item.name}</td>
-                      <td>{item.note || "No note."}</td>
+                      <td>
+                        <bdi dir="auto">{item.name}</bdi>
+                      </td>
+
+                      <td>
+                        <bdi dir="auto">{item.note || "No note."}</bdi>
+                      </td>
                       <td>{item.quantity}</td>
                       <td dir="ltr">{formatMoney(item.unitPriceFils)}</td>
                       <td dir="ltr">{formatMoney(item.lineTotalFils)}</td>

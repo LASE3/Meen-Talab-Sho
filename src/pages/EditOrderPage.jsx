@@ -210,6 +210,7 @@ function EditOrderForm({ order, token, reloadOrder }) {
                 id={`edit-${field.name}`}
                 name={field.name}
                 type={field.type}
+                dir={field.type === "text" ? "auto" : "ltr"}
                 value={state.values[field.name]}
                 onChange={handleChange}
                 step={field.type === "text" ? undefined : "0.001"}
@@ -236,6 +237,7 @@ function EditOrderForm({ order, token, reloadOrder }) {
             <textarea
               id="edit-note"
               name="note"
+              dir="auto"
               value={state.values.note}
               onChange={handleChange}
             />

@@ -252,6 +252,7 @@ export default function AddToCartPanel({
 
               <textarea
                 id="cart-note"
+                dir="auto"
                 name="note"
                 value={values.note}
                 onChange={handleChange}

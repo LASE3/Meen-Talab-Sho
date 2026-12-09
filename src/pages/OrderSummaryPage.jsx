@@ -98,7 +98,9 @@ export default function OrderSummaryPage() {
         <div>
           <p className="eyebrow">THE WHOLE TABLE</p>
           <h2>Order Summary</h2>
-          <p className="muted">{order.title}</p>
+          <p className="muted">
+            <bdi dir="auto">{order.title}</bdi>
+          </p>
         </div>
         <span className="status-badge" data-status={summary.status}>
           {summary.status}
@@ -187,8 +189,13 @@ export default function OrderSummaryPage() {
                 {/* Keep different notes as separate grouped lines. */}
                 {summary.items.map((item) => (
                   <tr key={JSON.stringify([item.productId, item.note])}>
-                    <td>{item.name}</td>
-                    <td>{item.note || "No note."}</td>
+                    <td>
+                      <bdi dir="auto">{item.name}</bdi>
+                    </td>
+
+                    <td>
+                      <bdi dir="auto">{item.note || "No note."}</bdi>
+                    </td>
                     <td>{item.quantity}</td>
                     <td dir="ltr">{formatMoney(item.unitPriceFils)}</td>
                     <td dir="ltr">{formatMoney(item.lineTotalFils)}</td>

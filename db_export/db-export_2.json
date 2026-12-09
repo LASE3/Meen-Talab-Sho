@@ -1,0 +1,591 @@
+{
+  "schemaVersion": 1,
+  "users": [
+    {
+      "id": "u1",
+      "name": "عمر",
+      "email": "omar@example.test",
+      "password": "Demo123!",
+      "role": "member"
+    },
+    {
+      "id": "u2",
+      "name": "سارة",
+      "email": "sara@example.test",
+      "password": "Demo123!",
+      "role": "member"
+    },
+    {
+      "id": "u3",
+      "name": "ليث",
+      "email": "laith@example.test",
+      "password": "Demo123!",
+      "role": "member"
+    },
+    {
+      "id": "u4",
+      "name": "محمود",
+      "email": "mahmoud@example.test",
+      "password": "Demo123!",
+      "role": "member"
+    },
+    {
+      "id": "u5",
+      "name": "نور",
+      "email": "noor@example.test",
+      "password": "Demo123!",
+      "role": "member"
+    },
+    {
+      "id": "u6",
+      "name": "رنا",
+      "email": "rana@example.test",
+      "password": "Demo123!",
+      "role": "member"
+    },
+    {
+      "id": "u7",
+      "name": "هدى",
+      "email": "huda@example.test",
+      "password": "Demo123!",
+      "role": "member"
+    },
+    {
+      "id": "u8",
+      "name": "أحمد",
+      "email": "ahmad@example.test",
+      "password": "Demo123!",
+      "role": "member"
+    },
+    {
+      "id": "u9",
+      "name": "خالد",
+      "email": "khaled@example.test",
+      "password": "Demo123!",
+      "role": "member"
+    },
+    {
+      "id": "u-admin",
+      "name": "أدمن النظام",
+      "email": "admin@example.test",
+      "password": "Demo123!",
+      "role": "admin"
+    },
+    {
+      "id": "u-6668944f-e755-4f37-b950-4d34bafa4282",
+      "name": "Storage Test",
+      "email": "storage30@example.test",
+      "password": "Demo123!",
+      "role": "member"
+    }
+  ],
+  "sessions": [],
+  "restaurants": [
+    {
+      "id": "r1",
+      "name": "مطبخ المكتب",
+      "category": "وجبات عربية",
+      "description": "أرز ووجبات يومية",
+      "isOpen": true
+    },
+    {
+      "id": "r2",
+      "name": "برغر بريك",
+      "category": "برغر",
+      "description": "برغر وسناكات",
+      "isOpen": true
+    },
+    {
+      "id": "r3",
+      "name": "قهوة الفريق",
+      "category": "قهوة وفطور",
+      "description": "فطور وقهوة",
+      "isOpen": false
+    }
+  ],
+  "menuItems": [
+    {
+      "id": "m1",
+      "restaurantId": "r1",
+      "name": "وجبة دجاج",
+      "category": "وجبات",
+      "priceFils": 4500,
+      "available": true
+    },
+    {
+      "id": "m2",
+      "restaurantId": "r1",
+      "name": "سلطة",
+      "category": "مقبلات",
+      "priceFils": 1500,
+      "available": true
+    },
+    {
+      "id": "m3",
+      "restaurantId": "r1",
+      "name": "مياه",
+      "category": "مشروبات",
+      "priceFils": 500,
+      "available": true
+    },
+    {
+      "id": "m4",
+      "restaurantId": "r1",
+      "name": "وجبة لحم",
+      "category": "وجبات",
+      "priceFils": 6500,
+      "available": false
+    },
+    {
+      "id": "m5",
+      "restaurantId": "r2",
+      "name": "برغر لحم",
+      "category": "برغر",
+      "priceFils": 4000,
+      "available": true
+    },
+    {
+      "id": "m6",
+      "restaurantId": "r2",
+      "name": "برغر دجاج",
+      "category": "برغر",
+      "priceFils": 3500,
+      "available": true
+    },
+    {
+      "id": "m7",
+      "restaurantId": "r2",
+      "name": "بطاطا",
+      "category": "إضافات",
+      "priceFils": 1250,
+      "available": true
+    },
+    {
+      "id": "m8",
+      "restaurantId": "r2",
+      "name": "عصير",
+      "category": "مشروبات",
+      "priceFils": 750,
+      "available": true
+    },
+    {
+      "id": "m9",
+      "restaurantId": "r3",
+      "name": "قهوة",
+      "category": "مشروبات",
+      "priceFils": 1750,
+      "available": true
+    },
+    {
+      "id": "m10",
+      "restaurantId": "r3",
+      "name": "لاتيه",
+      "category": "مشروبات",
+      "priceFils": 2500,
+      "available": true
+    },
+    {
+      "id": "m11",
+      "restaurantId": "r3",
+      "name": "كرواسون",
+      "category": "فطور",
+      "priceFils": 2000,
+      "available": true
+    },
+    {
+      "id": "m12",
+      "restaurantId": "r3",
+      "name": "ساندويش جبنة",
+      "category": "فطور",
+      "priceFils": 2250,
+      "available": true
+    }
+  ],
+  "orders": [
+    {
+      "id": "o-demo",
+      "organizerId": "u1",
+      "restaurantId": "r1",
+      "title": "جروب الغداء — خمسة أشخاص",
+      "joinCode": "TEAM01",
+      "status": "Confirmed",
+      "closesAt": "2026-12-05T16:32:39.038Z",
+      "expectedAt": "2026-12-05T17:32:39.038Z",
+      "pickupLocation": "مكتب الاستقبال",
+      "deliveryFeeFils": 1000,
+      "note": "بيانات تدريبية فقط",
+      "createdAt": "2026-12-05T15:22:39.038Z",
+      "members": [
+        {
+          "userId": "u1",
+          "joinedAt": "2026-12-05T15:22:39.038Z"
+        },
+        {
+          "userId": "u2",
+          "joinedAt": "2026-12-05T15:24:19.038Z"
+        },
+        {
+          "userId": "u4",
+          "joinedAt": "2026-12-05T15:25:59.038Z"
+        },
+        {
+          "userId": "u5",
+          "joinedAt": "2026-12-05T15:27:39.038Z"
+        },
+        {
+          "userId": "u6",
+          "joinedAt": "2026-12-05T15:29:19.038Z"
+        }
+      ],
+      "cartItems": [
+        {
+          "id": "ci-demo",
+          "userId": "u2",
+          "productId": "m1",
+          "quantity": 1,
+          "note": "بدون مخلل"
+        },
+        {
+          "id": "ci-5450e353-96f8-4508-89b7-d845d85616ad",
+          "userId": "u1",
+          "productId": "m1",
+          "quantity": 1,
+          "note": "بدون مخلل"
+        },
+        {
+          "id": "ci-79adb0fb-b90f-4e3e-a007-5aeea02db409",
+          "userId": "u4",
+          "productId": "m1",
+          "quantity": 1,
+          "note": "بدون مخلل"
+        },
+        {
+          "id": "ci-d6d71860-5959-42de-b83e-135478840bdf",
+          "userId": "u5",
+          "productId": "m1",
+          "quantity": 1,
+          "note": "بدون مخلل"
+        },
+        {
+          "id": "ci-4fc53e10-fdc2-47ad-9f3f-1fdb101f0b4f",
+          "userId": "u6",
+          "productId": "m1",
+          "quantity": 1,
+          "note": "بدون مخلل"
+        }
+      ],
+      "payments": [
+        {
+          "userId": "u2",
+          "paid": true,
+          "paidAt": "2026-12-05T15:50:11.366Z"
+        }
+      ],
+      "confirmedSnapshot": {
+        "bills": [
+          {
+            "userId": "u1",
+            "name": "عمر",
+            "items": [
+              {
+                "id": "ci-5450e353-96f8-4508-89b7-d845d85616ad",
+                "userId": "u1",
+                "productId": "m1",
+                "quantity": 1,
+                "note": "بدون مخلل",
+                "name": "وجبة دجاج",
+                "unitPriceFils": 4500,
+                "lineTotalFils": 4500
+              }
+            ],
+            "foodTotalFils": 4500,
+            "deliveryShareFils": 200,
+            "totalFils": 4700
+          },
+          {
+            "userId": "u2",
+            "name": "سارة",
+            "items": [
+              {
+                "id": "ci-demo",
+                "userId": "u2",
+                "productId": "m1",
+                "quantity": 1,
+                "note": "بدون مخلل",
+                "name": "وجبة دجاج",
+                "unitPriceFils": 4500,
+                "lineTotalFils": 4500
+              }
+            ],
+            "foodTotalFils": 4500,
+            "deliveryShareFils": 200,
+            "totalFils": 4700
+          },
+          {
+            "userId": "u4",
+            "name": "محمود",
+            "items": [
+              {
+                "id": "ci-79adb0fb-b90f-4e3e-a007-5aeea02db409",
+                "userId": "u4",
+                "productId": "m1",
+                "quantity": 1,
+                "note": "بدون مخلل",
+                "name": "وجبة دجاج",
+                "unitPriceFils": 4500,
+                "lineTotalFils": 4500
+              }
+            ],
+            "foodTotalFils": 4500,
+            "deliveryShareFils": 200,
+            "totalFils": 4700
+          },
+          {
+            "userId": "u5",
+            "name": "نور",
+            "items": [
+              {
+                "id": "ci-d6d71860-5959-42de-b83e-135478840bdf",
+                "userId": "u5",
+                "productId": "m1",
+                "quantity": 1,
+                "note": "بدون مخلل",
+                "name": "وجبة دجاج",
+                "unitPriceFils": 4500,
+                "lineTotalFils": 4500
+              }
+            ],
+            "foodTotalFils": 4500,
+            "deliveryShareFils": 200,
+            "totalFils": 4700
+          },
+          {
+            "userId": "u6",
+            "name": "رنا",
+            "items": [
+              {
+                "id": "ci-4fc53e10-fdc2-47ad-9f3f-1fdb101f0b4f",
+                "userId": "u6",
+                "productId": "m1",
+                "quantity": 1,
+                "note": "بدون مخلل",
+                "name": "وجبة دجاج",
+                "unitPriceFils": 4500,
+                "lineTotalFils": 4500
+              }
+            ],
+            "foodTotalFils": 4500,
+            "deliveryShareFils": 200,
+            "totalFils": 4700
+          }
+        ],
+        "items": [
+          {
+            "productId": "m1",
+            "name": "وجبة دجاج",
+            "note": "بدون مخلل",
+            "quantity": 5,
+            "unitPriceFils": 4500,
+            "lineTotalFils": 22500
+          }
+        ],
+        "participantCount": 5,
+        "orderingMemberCount": 5,
+        "foodTotalFils": 22500,
+        "deliveryFeeFils": 1000,
+        "totalFils": 23500
+      }
+    },
+    {
+      "id": "o-burger",
+      "organizerId": "u3",
+      "restaurantId": "r2",
+      "title": "جروب البرغر — أربعة أشخاص",
+      "joinCode": "TEAM02",
+      "status": "Locked",
+      "closesAt": "2026-12-05T17:02:39.038Z",
+      "expectedAt": "2026-12-05T18:02:39.038Z",
+      "pickupLocation": "غرفة الاجتماعات",
+      "deliveryFeeFils": 2000,
+      "note": "طلب مستقل تمامًا عن جروب الغداء",
+      "createdAt": "2026-12-05T15:24:19.038Z",
+      "members": [
+        {
+          "userId": "u3",
+          "joinedAt": "2026-12-05T15:24:19.038Z"
+        },
+        {
+          "userId": "u7",
+          "joinedAt": "2026-12-05T15:25:59.038Z"
+        },
+        {
+          "userId": "u8",
+          "joinedAt": "2026-12-05T15:27:39.038Z"
+        },
+        {
+          "userId": "u9",
+          "joinedAt": "2026-12-05T15:29:19.038Z"
+        },
+        {
+          "userId": "u2",
+          "joinedAt": "2026-12-05T15:53:20.240Z"
+        }
+      ],
+      "cartItems": [
+        {
+          "id": "ci-burger-3",
+          "userId": "u3",
+          "productId": "m5",
+          "quantity": 1,
+          "note": ""
+        },
+        {
+          "id": "ci-burger-7",
+          "userId": "u7",
+          "productId": "m5",
+          "quantity": 1,
+          "note": ""
+        },
+        {
+          "id": "ci-burger-8",
+          "userId": "u8",
+          "productId": "m5",
+          "quantity": 1,
+          "note": ""
+        },
+        {
+          "id": "ci-burger-9",
+          "userId": "u9",
+          "productId": "m5",
+          "quantity": 1,
+          "note": ""
+        },
+        {
+          "id": "ci-ea89e6a6-d5e3-4bbc-b965-58bde4508d4e",
+          "userId": "u2",
+          "productId": "m5",
+          "quantity": 2,
+          "note": ""
+        }
+      ],
+      "payments": [],
+      "confirmedSnapshot": null
+    },
+    {
+      "id": "o-0ac8c441-2eb9-46ad-a8e2-9b4ecdb7a2f4",
+      "organizerId": "u2",
+      "restaurantId": "r1",
+      "title": "hala",
+      "pickupLocation": "Amman",
+      "note": "",
+      "closesAt": "2026-12-06T15:56:00.000Z",
+      "expectedAt": "2026-12-06T16:57:00.000Z",
+      "deliveryFeeFils": 0,
+      "joinCode": "14B019",
+      "status": "Locked",
+      "createdAt": "2026-12-05T15:56:38.722Z",
+      "members": [
+        {
+          "userId": "u2",
+          "joinedAt": "2026-12-05T15:56:38.722Z"
+        }
+      ],
+      "cartItems": [
+        {
+          "id": "ci-458ad99a-0995-4265-af94-b53f317fdbc2",
+          "userId": "u2",
+          "productId": "m1",
+          "quantity": 3,
+          "note": "بدون مخلل"
+        }
+      ],
+      "payments": [],
+      "confirmedSnapshot": null
+    },
+    {
+      "id": "o-df4be14a-7996-4c9c-8e3c-8a156c02853a",
+      "organizerId": "u1",
+      "restaurantId": "r1",
+      "title": "hala",
+      "pickupLocation": "Amman",
+      "note": "dont be late",
+      "closesAt": "2026-12-09T14:31:00.000Z",
+      "expectedAt": "2026-12-16T16:31:00.000Z",
+      "deliveryFeeFils": 1000,
+      "joinCode": "04A9E9",
+      "status": "Cancelled",
+      "createdAt": "2026-12-07T12:34:00.269Z",
+      "members": [
+        {
+          "userId": "u1",
+          "joinedAt": "2026-12-07T12:34:00.269Z"
+        }
+      ],
+      "cartItems": [],
+      "payments": [],
+      "confirmedSnapshot": null
+    },
+    {
+      "id": "o-c48cb420-c30f-4a60-8d66-57f394cdbc88",
+      "organizerId": "u1",
+      "restaurantId": "r2",
+      "title": "Break",
+      "pickupLocation": "Amman",
+      "note": "don't be late",
+      "closesAt": "2026-12-07T14:44:00.000Z",
+      "expectedAt": "2026-12-07T16:47:00.000Z",
+      "deliveryFeeFils": 2000,
+      "joinCode": "BCA461",
+      "status": "Locked",
+      "createdAt": "2026-12-07T12:43:20.892Z",
+      "members": [
+        {
+          "userId": "u1",
+          "joinedAt": "2026-12-07T12:43:20.892Z"
+        }
+      ],
+      "cartItems": [
+        {
+          "id": "ci-c0540952-03ae-4d43-8117-df0dd24b8627",
+          "userId": "u1",
+          "productId": "m5",
+          "quantity": 1,
+          "note": "no pickels bro"
+        }
+      ],
+      "payments": [],
+      "confirmedSnapshot": null
+    },
+    {
+      "id": "o-d9bef6f6-7f91-4d1c-b879-e75afd3e4ed2",
+      "organizerId": "u-6668944f-e755-4f37-b950-4d34bafa4282",
+      "restaurantId": "r1",
+      "title": "Storage Test 30",
+      "pickupLocation": "Amman",
+      "note": "hahah",
+      "closesAt": "2026-12-09T18:29:00.000Z",
+      "expectedAt": "2026-12-10T15:26:00.000Z",
+      "deliveryFeeFils": 1000,
+      "joinCode": "7A2F5F",
+      "status": "Open",
+      "createdAt": "2026-12-09T15:26:23.989Z",
+      "members": [
+        {
+          "userId": "u-6668944f-e755-4f37-b950-4d34bafa4282",
+          "joinedAt": "2026-12-09T15:26:23.989Z"
+        }
+      ],
+      "cartItems": [
+        {
+          "id": "ci-4a2f0595-005f-48ad-9ef7-777f1015e4b0",
+          "userId": "u-6668944f-e755-4f37-b950-4d34bafa4282",
+          "productId": "m1",
+          "quantity": 2,
+          "note": "اختبار الحفظ / Storage test"
+        }
+      ],
+      "payments": [],
+      "confirmedSnapshot": null
+    }
+  ]
+}

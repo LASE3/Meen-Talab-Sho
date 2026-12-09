@@ -96,7 +96,9 @@ export default function OrderDetailPage() {
       <div className="page-heading">
         <div>
           <p className="eyebrow">YOUR GROUP ORDER</p>
-          <h2>{order.title}</h2>
+          <h2>
+            <bdi dir="auto">{order.title}</bdi>
+          </h2>
           <p className="muted">Good food, shared with your people.</p>
         </div>
         <span className="status-badge" data-status={order.status}>
@@ -148,7 +150,9 @@ export default function OrderDetailPage() {
           <dl className="detail-list">
             <div>
               <dt>Restaurant</dt>
-              <dd>{order.restaurantName}</dd>
+              <dd>
+                <bdi dir="auto">{order.restaurantName}</bdi>
+              </dd>
             </div>
             <div>
               <dt>Your role</dt>
@@ -156,7 +160,9 @@ export default function OrderDetailPage() {
             </div>
             <div>
               <dt>Pickup location</dt>
-              <dd>{order.pickupLocation}</dd>
+              <dd>
+                <bdi dir="auto">{order.pickupLocation}</bdi>
+              </dd>
             </div>
             <div>
               <dt>Closing time</dt>
@@ -176,7 +182,9 @@ export default function OrderDetailPage() {
             </div>
             <div>
               <dt>Order note</dt>
-              <dd>{order.note || "No note."}</dd>
+              <dd>
+                <bdi dir="auto">{order.note || "No note."}</bdi>
+              </dd>
             </div>
           </dl>
           <div className="page-actions detail-card-actions">
@@ -224,7 +232,9 @@ export default function OrderDetailPage() {
                 {member.name.slice(0, 1)}
               </span>
               <div>
-                <strong>{member.name}</strong>
+                <strong>
+                  <bdi dir="auto">{member.name}</bdi>
+                </strong>
                 <span className="muted">
                   {member.isOrganizer ? "Organizer" : "Participant"}
                 </span>

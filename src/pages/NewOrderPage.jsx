@@ -315,6 +315,7 @@ function NewOrderForm({ initialRestaurantId, token }) {
                   id={`order-${field.name}`}
                   name={field.name}
                   type={field.type}
+                  dir={field.type === "text" ? "auto" : "ltr"}
                   value={state.values[field.name]}
                   onChange={handleChange}
                   step={field.name === "deliveryFee" ? "0.001" : undefined}
@@ -335,6 +336,7 @@ function NewOrderForm({ initialRestaurantId, token }) {
               <textarea
                 id="order-note"
                 name="note"
+                dir="auto"
                 value={state.values.note}
                 onChange={handleChange}
               />

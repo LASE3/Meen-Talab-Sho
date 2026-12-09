@@ -150,7 +150,9 @@ export default function MemberPaymentTable({ summary }) {
             {/* Keep each payment connected to the member's user ID. */}
             {summary.bills.map((bill) => (
               <tr key={bill.userId}>
-                <td>{bill.name}</td>
+                <td>
+                  <bdi dir="auto">{bill.name}</bdi>
+                </td>
                 <td dir="ltr">{formatMoney(bill.foodTotalFils)}</td>
                 <td dir="ltr">{formatMoney(bill.deliveryShareFils)}</td>
                 <td dir="ltr">{formatMoney(bill.totalFils)}</td>

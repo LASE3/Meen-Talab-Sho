@@ -205,7 +205,9 @@ export default function CartContents({ cart }) {
         <div>
           <p className="eyebrow">YOUR PICKS, YOUR WAY</p>
           <h2>My cart</h2>
-          <p>{order.title}</p>
+          <p>
+            <bdi dir="auto">{order.title}</bdi>
+          </p>
         </div>
         <span className="status-badge" data-status={cart.status}>
           {cart.status}
@@ -283,8 +285,13 @@ export default function CartContents({ cart }) {
               {/* Use the saved cart line ID for editing and deleting. */}
               {cart.items.map((item) => (
                 <tr key={item.id}>
-                  <td>{item.name}</td>
-                  <td>{item.note || "No note."}</td>
+                  <td>
+                    <bdi dir="auto">{item.name}</bdi>
+                  </td>
+
+                  <td>
+                    <bdi dir="auto">{item.note || "No note."}</bdi>
+                  </td>
                   <td>{item.quantity}</td>
 
                   <td dir="ltr">
@@ -328,7 +335,9 @@ export default function CartContents({ cart }) {
           <div className="page-heading">
             <div>
               <p className="eyebrow">THE LITTLE DETAILS</p>
-              <h3>Edit {editing.name}</h3>
+              <h3>
+                Edit <bdi dir="auto">{editing.name}</bdi>
+              </h3>
             </div>
           </div>
 
@@ -353,6 +362,7 @@ export default function CartContents({ cart }) {
               <label htmlFor="cart-note">Preparation note (optional)</label>
               <textarea
                 id="cart-note"
+                dir="auto"
                 name="note"
                 value={values.note}
                 onChange={handleChange}
